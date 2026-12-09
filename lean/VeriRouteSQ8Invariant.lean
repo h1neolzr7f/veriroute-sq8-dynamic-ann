@@ -5,10 +5,10 @@ Zero Mathlib dependencies, zero `sorry`, zero `native_decide`, standard axioms o
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 Machine-checks the four formal pillars of VeriRoute-SQ8 (`veric-systems` v1.5):
-  1. MERIT Versioned-Edge ABA-Safe In-Place Deletion & Slot Reuse (8 theorems)
+  1. MERIT Versioned-Edge ABA-Safe In-Place Deletion & Slot Reuse (9 theorems)
   2. Robust α-RNG Pruning & Repaired RP-Tuning Reachability (`arXiv:2602.08097`) (5 theorems)
   3. Zero-`sqrt` CRouting Pruning, Lossless Prefix Early-Exit & 2-Stage SQ8 Soundness (7 theorems)
-  4. Zero-Padding Overlapping Block-FWHT Orthogonal L2 Isometry & AVX2 `int32` Overflow Safety (4 theorems)
+  4. Zero-Padding Block-FWHT Butterfly Stage & Cyclic Shift L2 Isometry + AVX2 `int32` Safety (5 theorems)
 -/
 
 namespace VeriRouteSQ8Invariant
@@ -666,12 +666,39 @@ theorem sign_flip_l2_isometry {d : Nat} (s x y : Fin d → Rat)
       _ = (s i * s i) * (z * z) := by rw [← Rat.mul_assoc]
   rw [hsq, hs i, Rat.one_mul]
 
-/-- Zero-padding block-diagonal orthogonality (`768 = 6 × 128`, `1536 = 12 × 128`, etc.):
-    concatenating two orthogonal block transforms preserves total squared L2 with ZERO padding. -/
-theorem block_concat_l2_isometry (e1 e2 e1' e2' : Rat)
-    (h1 : e1' = e1) (h2 : e2' = e2) :
-    e1' + e2' = e1 + e2 := by
-  rw [h1, h2]
+/-- Arbitrary-width FWHT butterfly stage L2 isometry (`n` parallel pairs):
+    proves by induction on `n` that every butterfly stage of a `2^k`-point FWHT (e.g. `H_128`
+    over 7 stages) scales total Euclidean squared energy by an exact factor of `2`. -/
+theorem fwht_stage_l2_isometry {n : Nat} (a b : Fin n → Rat) :
+    finSum (fun i => (a i + b i) * (a i + b i)) + finSum (fun i => (a i - b i) * (a i - b i))
+    = (2 : Rat) * (finSum (fun i => a i * a i) + finSum (fun i => b i * b i)) := by
+  rw [← finSum_add, ← finSum_add, ← finSum_mul_left]
+  congr 1
+  funext i
+  exact hadamard2_l2_isometry (a i) (b i)
+
+private theorem finSum_append {m k : Nat} (f : Fin (m + k) → Rat) :
+    finSum f =
+      finSum (fun i : Fin m => f ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.le_add_right m k)⟩) +
+      finSum (fun j : Fin k => f ⟨m + j.val, Nat.add_lt_add_left j.isLt m⟩) := by
+  induction k with
+  | zero =>
+    simp only [finSum, Rat.add_zero]
+    rfl
+  | succ r ih =>
+    have hih := ih (fun i : Fin (m + r) => f i.castSucc)
+    have hstep : finSum f = finSum (fun i : Fin (m + r) => f i.castSucc) + f (Fin.last (m + r)) := rfl
+    rw [hstep, hih, Rat.add_assoc]
+    rfl
+
+/-- Cyclic half-block shift `S_m` L2 isometry (`m + k` coordinates, e.g. `S_64` on `D = 768 = 64 + 704`):
+    cyclically rotating the first `m` coordinates to the tail strictly preserves total `finSum` energy,
+    proving Pass-2 overlapping shift `S_64` in `vs_sq8_fwht_rotate` is an exact L2 isometry with ZERO padding. -/
+theorem cyclic_shift_l2_isometry {m k : Nat} (f : Fin (m + k) → Rat) :
+    finSum (fun j : Fin k => f ⟨m + j.val, Nat.add_lt_add_left j.isLt m⟩) +
+    finSum (fun i : Fin m => f ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.le_add_right m k)⟩)
+    = finSum f := by
+  rw [finSum_append f, Rat.add_comm]
 
 /-- Exact AVX2 full-8-bit SQ8 accumulator overflow freedom (`vs_sq8_l2sq_u8`):
     For `u_a, u_b ∈ [0, 255]` (`|u_a - u_b| ≤ 255`) and any embedding dimension `d ≤ 32768`,

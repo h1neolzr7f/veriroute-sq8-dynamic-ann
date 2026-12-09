@@ -99,6 +99,38 @@ def run_768d(veric_dir: str, n: int, nq: int, ef: int, max_deg: int, seed: int) 
                 "qps": round(qps_mt, 1),
                 "r10": round(recall_at_k(preds_mt, gt, k=10), 4),
             }
+
+    # Optional industrial baselines if installed (FAISS & USearch)
+    try:
+        import faiss
+        faiss.omp_set_num_threads(1)
+        fidx = faiss.IndexHNSWFlat(d, 16)
+        fidx.hnsw.efConstruction = 64
+        fidx.hnsw.efSearch = ef
+        fidx.add(base)
+        t_f = time.perf_counter()
+        _, f_ids = fidx.search(queries, 10)
+        qps_f = nq / (time.perf_counter() - t_f)
+        out["methods"]["faiss_hnsw_flat_1t"] = {
+            "qps": round(qps_f, 1),
+            "r10": round(recall_at_k(f_ids.tolist(), gt, k=10), 4),
+        }
+    except ImportError:
+        pass
+
+    try:
+        from usearch.index import Index as UIndex
+        uidx = UIndex(ndim=d, metric="l2sq", dtype="i8", connectivity=16, expansion_add=64, expansion_search=ef)
+        uidx.add(np.arange(n, dtype=np.uint64), base, threads=1)
+        t_u = time.perf_counter()
+        u_preds = [uidx.search(queries[qi], 10, threads=1).keys.tolist() for qi in range(nq)]
+        qps_u = nq / (time.perf_counter() - t_u)
+        out["methods"]["usearch_i8_1t"] = {
+            "qps": round(qps_u, 1),
+            "r10": round(recall_at_k(u_preds, gt, k=10), 4),
+        }
+    except ImportError:
+        pass
     return out
 
 
@@ -170,7 +202,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=10000)
     ap.add_argument("--nq", type=int, default=200)
     ap.add_argument("--ef", type=int, default=64)
-    ap.add_argument("--max-deg", type=int, default=32)
+    ap.add_argument("--max-deg", type=int, default=16)
     ap.add_argument("--seed", type=int, default=20261209)
     ap.add_argument("--sift-hdf5", default="sift-128-euclidean.hdf5")
     ap.add_argument("--out", default="")

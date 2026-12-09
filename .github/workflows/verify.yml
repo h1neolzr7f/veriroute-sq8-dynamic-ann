@@ -8,7 +8,7 @@ on:
 
 jobs:
   lean4-and-dual-verify:
-    name: Lean 4.36.0 (25 Theorems) + Stdlib Dual Verifier + 100/100 Harness
+    name: Lean 4.36.0 (26 Theorems) + Dual Verifier + Live 768D Smoke Repro
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +18,7 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
-      - name: Verify Lean 4.36.0 Proof Directly (25 Theorems, 0 Mathlib, 0 sorry)
+      - name: Verify Lean 4.36.0 Proof Directly (26 Theorems, 0 Mathlib, 0 sorry)
         run: lean lean/VeriRouteSQ8Invariant.lean
 
       - name: Run Independent Zero-Dependency Rational & Block-128 FWHT D=768 Verifier
@@ -27,5 +27,8 @@ jobs:
       - name: Run Automated Claim-Evidence & Zenodo Readiness Harness (100/100)
         run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/review_harness.py
 
-      - name: Verify Reproducibility Script Syntax
-        run: PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile scripts/repro_sift1m_and_768d.py
+      - name: Live End-to-End 768D Outlier Rescue Smoke Run (against public veric-systems)
+        run: |
+          pip install --quiet numpy
+          git clone --depth 1 https://github.com/h1neolzr7f/veric-systems.git /tmp/veric-systems
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/repro_sift1m_and_768d.py --mode 768d --n 512 --nq 32 --veric-dir /tmp/veric-systems

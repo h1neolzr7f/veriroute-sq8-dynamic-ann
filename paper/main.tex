@@ -45,7 +45,7 @@
   \small Litang Academic Club ({\cjkfont 理塘学术俱乐部})
 }
 
-\date{December 9, 2026 (v1.0.0)}
+\date{December 9, 2026 (v1.0.1)}
 
 \begin{document}
 \maketitle
@@ -53,9 +53,9 @@
 \begin{abstract}
 Dynamic retrieval-augmented generation (RAG) and agent memory workloads continuously insert, update, and delete high-dimensional embeddings, exposing three structural failure modes in mainstream graph-based approximate nearest neighbor (ANN) indexes: (i)~destructive tombstone accumulation or full-index rebuilds upon deletion; (ii)~severe recall collapse of per-vector 8-bit scalar quantization (SQ8) under heavy-tailed LLM outlier channels; and (iii)~33\% padding overhead when standard power-of-two Fast Walsh--Hadamard Transforms (FWHT) are applied to non-power-of-two transformer dimensions such as $D=768$ or $1{,}536$.
 
-We present \textbf{VeriRoute-SQ8}, a zero-dependency C99+AVX2 dynamic graph routing architecture backed by $25$ machine-checked theorems in pure Lean~4.36.0 core ($684$ lines, $32{,}506$ bytes, zero Mathlib, zero \code{sorry}, standard axioms only). VeriRoute-SQ8 unifies four formally verified invariants: (1)~MERIT 64-bit versioned-edge ABA-safe in-place deletion with free-list slot reuse; (2)~sorted $\alpha$-RNG robust pruning with repaired \code{RP-Tuning} reachability composition (including a machine-checked witness of a reciprocal typo in Theorem~3.1 of \code{arXiv:2602.08097v1}); (3)~zero-padding two-pass overlapping Block-128 FWHT rotation achieving exact $L_2^2$ isometry at $D = 768$ ($\mathrm{dim\_rot} = 768$, $0\%$ padding waste) and $3.35\times$ outlier crest-factor suppression; and (4)~4-way batched zero-cancellation full-8-bit AVX2 SQ8 distance evaluation (formally proven \code{int32} overflow-free up to $D = 32{,}768$) inside a lock-free read-only query context verified race-free under 8-thread GCC ThreadSanitizer ($0$ data races).
+We present \textbf{VeriRoute-SQ8}, a zero-dependency C99+AVX2 dynamic graph routing architecture backed by $26$ machine-checked theorems in pure Lean~4.36.0 core ($711$ lines, $33{,}994$ bytes, zero Mathlib, zero \code{sorry}, standard axioms only). VeriRoute-SQ8 unifies four formally verified invariants: (1)~MERIT 64-bit versioned-edge ABA-safe in-place deletion with free-list slot reuse; (2)~sorted $\alpha$-RNG robust pruning with repaired \code{RP-Tuning} reachability composition (including a machine-checked witness of a reciprocal typo in Theorem~3.1 of \code{arXiv:2602.08097v1}); (3)~zero-padding two-pass overlapping Block-128 FWHT rotation (formally proving butterfly-stage and cyclic-shift $L_2^2$ isometry in Lean, plus exact $D = 768$ rational isometry with $\mathrm{dim\_rot} = 768$, $0\%$ padding waste, and $3.35\times$ outlier crest-factor suppression); and (4)~4-way batched zero-cancellation full-8-bit AVX2 SQ8 distance evaluation (formally proven \code{int32} overflow-free up to $D = 32{,}768$) inside a lock-free read-only query context verified race-free under 8-thread GCC ThreadSanitizer ($0$ data races).
 
-Across official million-scale \code{SIFT-1M} ($1{,}000{,}000 \times 128\text{D}$, $512\text{ MB} \to 128\text{ MB}$), VeriRoute-SQ8 achieves $1.70\times$--$1.96\times$ single-thread speedups over FP32 across the equal-edge-budget $M=32$ Pareto frontier with zero Recall@10 loss ($9{,}616\text{ QPS 1T} / 28{,}757\text{ 8T}$ at $\mathrm{ef}=48$; $R@10 = 0.8625$ vs.\ FP32 $0.8619$ at $\mathrm{ef}=192$), deletes $500{,}000$ vectors ($50\%$) in place at $4{,}501$--$15{,}264\text{ del/s}$ with $0$ stale deleted IDs, $0$ rebuilds, and $0$ slot growth upon $50{,}000$ re-insertions, and beats \texttt{USearch~I8} by $+10.0\text{ pp}$ Recall@10 and $2.03\times$ 1T QPS under $15\times$ million-scale outliers. On $100{,}000 \times 768\text{D}$ non-power-of-two embeddings ($12\times$ outliers), it delivers $8{,}818\text{ QPS 1T}$ and $P50/P99/P99.9 = 106/202/256\,\mu\text{s}$---outperforming \texttt{FAISS~HNSWFlat} and \texttt{USearch~F32/I8} on both 1T throughput and tail latency while rescuing $+42.1\text{ pp}$ over unrotated SQ8 and $+8.0\text{ pp}$ over \texttt{USearch~I8}. We also report honest static-recall trade-offs against multi-layer HNSW.
+Across official million-scale \code{SIFT-1M} ($1{,}000{,}000 \times 128\text{D}$, $512\text{ MB} \to 128\text{ MB}$), VeriRoute-SQ8 achieves $1.70\times$--$1.96\times$ single-thread speedups over FP32 across the equal-edge-budget $M=32$ Pareto frontier with zero Recall@10 loss ($9{,}616\text{ QPS 1T} / 28{,}757\text{ 8T}$ at $\mathrm{ef}=48$; $R@10 = 0.8625$ vs.\ FP32 $0.8619$ at $\mathrm{ef}=192$), deletes $500{,}000$ vectors ($50\%$) in place at $4{,}501$--$15{,}264\text{ del/s}$ with $0$ stale deleted IDs, $0$ rebuilds, and $0$ slot growth upon $50{,}000$ re-insertions, and beats \texttt{USearch~I8} by $+10.0\text{ pp}$ Recall@10 and $2.03\times$ 1T QPS under $15\times$ million-scale outliers. On $100{,}000 \times 768\text{D}$ non-power-of-two embeddings ($12\times$ outliers, fixed $\mathrm{ef}=64$), it delivers $8{,}818\text{ QPS 1T}$ and $P50/P99/P99.9 = 106/202/256\,\mu\text{s}$ at $R@10 = 0.6712$---strictly dominating per-vector \texttt{USearch~I8} ($6{,}990\text{ QPS}$, $P99 = 227\,\mu\text{s}$, $R@10 = 0.5915$) on throughput, tail latency, and recall ($+8.0\text{ pp}$; $+42.1\text{ pp}$ over unrotated SQ8)---while transparently reporting its lower static recall against multi-layer \texttt{FAISS~HNSWFlat} ($R@10 = 0.9909$, $6{,}935\text{ QPS}$, $P99 = 220\,\mu\text{s}$) as the explicit trade-off for zero-rebuild in-place deletions.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Approximate nearest neighbor search; Dynamic graph deletion; Scalar quantization; Walsh--Hadamard transform; Formal verification; Lean~4; AVX2 SIMD; Lock-free concurrency.
@@ -73,7 +73,7 @@ Graph-based approximate nearest neighbor (ANN) indexes such as HNSW~\cite{malkov
 \paragraph{Contributions.}
 We introduce \textbf{VeriRoute-SQ8}, a single-header zero-dependency C99+AVX2 router (\code{vs_crouting.h} over \code{vs_merit_graph.h} in \code{veric-systems}~v1.5), formally audited end-to-end:
 \begin{itemize}
-  \item \textbf{25 Machine-Checked Pure Lean~4.36.0 Invariants (Section~\ref{sec:formal}):} Zero Mathlib, zero \code{sorry}, zero \code{native_decide}, covering MERIT versioned-edge deletion and 16-bit ABA wrap counterexample, sorted RobustPrune and repaired \code{RP-Tuning} reachability (pinpointing a literal reciprocal typo in Theorem~3.1 of \code{arXiv:2602.08097v1}), zero-\code{sqrt} CRouting~\cite{li2025crouting} and lossless prefix early-exit, exact orthogonal Block-FWHT isometry, and AVX2 \code{int32} overflow freedom up to $D = 32{,}768$.
+  \item \textbf{26 Machine-Checked Pure Lean~4.36.0 Invariants (Section~\ref{sec:formal}):} Zero Mathlib, zero \code{sorry}, zero \code{native_decide}, covering MERIT versioned-edge deletion and 16-bit ABA wrap counterexample, sorted RobustPrune and repaired \code{RP-Tuning} reachability (pinpointing a literal reciprocal typo in Theorem~3.1 of \code{arXiv:2602.08097v1}), zero-\code{sqrt} CRouting~\cite{li2025crouting} and lossless prefix early-exit, inductive FWHT butterfly-stage and cyclic-shift $L_2^2$ isometry, and AVX2 \code{int32} overflow freedom up to $D = 32{,}768$.
   \item \textbf{Zero-Padding Overlapping Block-128 FWHT + 4-Way Batched Full-8-Bit AVX2 SQ8 + Lock-Free Query Context (Section~\ref{sec:arch}):} Eliminates power-of-two padding on $D \in \{768, 896, 1{,}536, 3{,}072\}$ while preserving exact $L_2^2$ distance, cuts query loads $4\times$ via 4-way batched \code{_mm256_madd_epi16} with zero register spill, supports $O(D)$ incremental slot updates, and runs race-free under 8-thread GCC ThreadSanitizer ($0$ data races).
   \item \textbf{Million-Scale and 768D Tail-Latency Evaluation with Honest Trade-Offs (Section~\ref{sec:eval}):} Benchmarks on official \code{SIFT-1M}~\cite{aumuller2020annbench} ($M=16$ and equal-L0-edge $M=32$), $500{,}000$-vector in-place deletion churn, $1\text{M}\times 15\times$ outlier torture, and $100\text{k}\times 768\text{D}$ LLM embeddings against \code{FAISS}~\cite{douze2024faiss} and \code{USearch}~\cite{vardanian2023usearch}, explicitly documenting where flat MERIT trails multi-layer HNSW on static low-dimensional recall in exchange for zero-rebuild dynamic deletions.
 \end{itemize}
@@ -103,13 +103,13 @@ To guarantee safe multi-threaded read scaling without mutating shared scratch bu
 \section{Formal Verification in Pure Lean~4.36.0 Core}
 \label{sec:formal}
 
-\begin{theorem}[Summary of 25 Machine-Checked Invariants]
+\begin{theorem}[Summary of 26 Machine-Checked Invariants]
 \label{thm:lean-summary}
-The standalone proof file \code{lean/VeriRouteSQ8Invariant.lean} ($684$ lines, $32{,}506$ bytes) with cryptographic SHA-256 digest
+The standalone proof file \code{lean/VeriRouteSQ8Invariant.lean} ($711$ lines, $33{,}994$ bytes) with cryptographic SHA-256 digest
 \[
-  \texttt{\footnotesize e14e819d2259ba3b2af1e9d74fea6f896d1ff4d1edc29b734bd57921175be303}
+  \texttt{\footnotesize f0fd07fb1c765c70cbceec3665a2ac5339744bfa762f522c8bb4a94c06c5ea05}
 \]
-compiles cleanly under Lean~\code{4.36.0} in $4.3\text{ s}$ with zero Mathlib dependencies, zero \code{sorry}, zero \code{native_decide}, and zero warnings, depending strictly on standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}). It certifies all $25$ public theorems ($13$ definitions) listed in Table~\ref{tab:traceability}.
+compiles cleanly under Lean~\code{4.36.0} in $4.3\text{ s}$ with zero Mathlib dependencies, zero \code{sorry}, zero \code{native_decide}, and zero warnings, depending strictly on standard axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}). It certifies all $26$ public theorems ($13$ definitions) listed in Table~\ref{tab:traceability}.
 \end{theorem}
 
 \begin{remark}[Formalization Finding on \code{arXiv:2602.08097v1}]
@@ -149,8 +149,9 @@ While mechanizing \code{RP-Tuning}~\cite{zhang2026rptuning}, we verified that th
 21 & \code{sq8_filter_exact_soundness} & 594 & Zero false rejections when $|d_{\text{exact}} - \hat{d}| \le \varepsilon$ \\
 22 & \code{hadamard2_l2_isometry} & 612 & $(a+b)^2 + (a-b)^2 = 2(a^2+b^2)$ butterfly isometry \\
 23 & \code{sign_flip_l2_isometry} & 654 & Diagonal $\pm 1$ sign flips preserve exact pairwise $L_2^2$ \\
-24 & \code{block_concat_l2_isometry} & 671 & Block-diagonal concatenation preserves $L_2^2$ (zero padding) \\
-25 & \code{sq8_u8_madd_no_overflow} & 680 & $d \le 32{,}768 \implies d \cdot 255^2 \le 2{,}130{,}739{,}200 < 2^{31}$ \\
+24 & \code{fwht_stage_l2_isometry} & 672 & Inductive $2n$-dim FWHT butterfly stage $L_2^2$ isometry \\
+25 & \code{cyclic_shift_l2_isometry} & 697 & Inductive cyclic shift $S_m$ ($S_{64}$) preserves total $L_2^2$ \\
+26 & \code{sq8_u8_madd_no_overflow} & 707 & $d \le 32{,}768 \implies d \cdot 255^2 \le 2{,}130{,}739{,}200 < 2^{31}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -196,7 +197,7 @@ Post-500k Del ($\mathrm{ef}{=}96$) & $3{,}523$ & $0.8556$ & --- & $\mathbf{6{,}4
 
 As Table~\ref{tab:sift1m-m32} and Figure~\ref{fig:sift1m} demonstrate, VeriRoute-SQ8 maintains a consistent $1.70\times$--$1.96\times$ single-thread speedup (and $3.1\times$--$4.2\times$ lock-free 8-thread scaling on 4 physical cores) across the entire $M=32$ Pareto frontier with zero Recall@10 degradation ($0.8625$ vs.\ FP32 $0.8619$ at $\mathrm{ef}=192$). Under $500{,}000$ ($50\%$) live in-place deletions:
 \begin{itemize}
-  \item \textbf{$M=16$ graph:} $500{,}000$ deletions complete in $32.76\text{ s}$ ($15{,}264\text{ del/s}$) with \textbf{$0$ stale deleted IDs returned}, $0$ index rebuilds, and $0$ full SQ8 re-syncs; post-churn FWHT-SQ8 runs at $10{,}617\text{ QPS 1T}$ ($1.86\times$) / $35{,}225\text{ QPS 8T}$ ($R@10 = 0.5556$ vs.\ FP32 $0.5557$). Subsequently re-inserting $50{,}000$ fresh vectors via $O(D)$ incremental slot reuse takes $8.61\text{ s}$ while keeping \code{allocated_slots} $= 1{,}000{,}000$ ($0\%$ memory growth).
+  \item \textbf{$M=16$ graph:} Starting from pre-deletion $R@10 = 0.5153$ ($8{,}752\text{ QPS 1T} / 28{,}882\text{ 8T}$ at $\mathrm{ef}=64$), $500{,}000$ deletions complete in $32.76\text{ s}$ ($15{,}264\text{ del/s}$) with \textbf{$0$ stale deleted IDs returned}, $0$ index rebuilds, and $0$ full SQ8 re-syncs; post-churn FWHT-SQ8 runs at $10{,}617\text{ QPS 1T}$ ($1.86\times$) / $35{,}225\text{ QPS 8T}$ ($R@10 = 0.5556$ vs.\ FP32 $0.5557$, rising naturally as live set halves). Subsequently re-inserting $50{,}000$ fresh vectors via $O(D)$ incremental slot reuse takes $8.61\text{ s}$ while keeping \code{allocated_slots} $= 1{,}000{,}000$ ($0\%$ memory growth).
   \item \textbf{$M=32$ graph:} $500{,}000$ deletions complete in $111.1\text{ s}$ ($4{,}501\text{ del/s}$) with \textbf{$0$ stale IDs}; post-churn FWHT-SQ8 ($\mathrm{ef}=96$) reaches $6{,}497\text{ QPS 1T}$ ($1.84\times$) / $22{,}102\text{ QPS 8T}$ at $R@10 = 0.8560$ (exceeding FP32 $0.8556$).
 \end{itemize}
 
@@ -227,7 +228,7 @@ VeriRoute Raw SQ8 (no FWHT) & $7{,}239$ & --- & $129.9$ & $219.5$ & $269.2$ & $3
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig2_768d_p99_showdown.pdf}
-\caption{$100{,}000 \times 768\text{D}$ non-power-of-two LLM embedding showdown ($12\times$ outliers, $\mathrm{ef}=64$): VeriRoute-SQ8 ($\mathrm{dim\_rot}=768$, zero padding) leads all four industrial baselines in 1T QPS ($8{,}818$) and beats \texttt{FAISS~HNSWFlat} and \texttt{USearch~F32/I8} across $P50$, $P99$, and $P99.9$ tail latency.}
+\caption{$100{,}000 \times 768\text{D}$ non-power-of-two LLM embedding showdown ($12\times$ outliers, fixed $\mathrm{ef}=64$): VeriRoute-SQ8 ($\mathrm{dim\_rot}=768$, $R@10=67.1\%$) dominates per-vector \texttt{USearch~I8} ($R@10=59.2\%$) across 1T QPS, tail latency, and recall; static recall of multi-layer \texttt{FAISS~HNSWFlat} ($99.1\%$) and \texttt{USearch~F32} ($99.4\%$) is labeled directly above each bar for transparent comparison.}
 \label{fig:d768}
 \end{figure}
 
@@ -240,7 +241,7 @@ VeriRoute Raw SQ8 (no FWHT) & $7{,}239$ & --- & $129.9$ & $219.5$ & $269.2$ & $3
 
 Table~\ref{tab:d768-p99}, Figure~\ref{fig:d768}, and Figure~\ref{fig:outliers} highlight two complementary findings:
 \begin{enumerate}
-  \item \textbf{Zero-padding $768\text{D}$ throughput and tail latency:} With $\mathrm{dim\_rot} = 768$ (avoiding the $33.3\%$ padding penalty to $1{,}024\text{D}$), VeriRoute FWHT-SQ8 achieves \textbf{$8{,}818\text{ QPS 1T}$ ($1.83\times$ vs.\ FP32)}---surpassing \emph{all four} baselines (\texttt{FAISS~HNSWFlat} $6{,}935$, \texttt{FAISS~HNSWSQ} $7{,}764$, \texttt{USearch~F32} $3{,}587$, \texttt{USearch~I8} $6{,}990$)---with $P50/P99/P99.9 = 106.1 / 201.6 / 256.2\,\mu\text{s}$ (faster than \texttt{FAISS~HNSWFlat} $220.2/271.0\,\mu\text{s}$ and \texttt{USearch~I8} $226.7/266.9\,\mu\text{s}$).
+  \item \textbf{Zero-padding $768\text{D}$ throughput, tail latency, and recall transparency:} With $\mathrm{dim\_rot} = 768$ (avoiding the $33.3\%$ padding penalty to $1{,}024\text{D}$), VeriRoute FWHT-SQ8 achieves \textbf{$8{,}818\text{ QPS 1T}$ ($1.83\times$ vs.\ FP32)} and $P50/P99/P99.9 = 106.1 / 201.6 / 256.2\,\mu\text{s}$ at $R@10 = 0.6712$---strictly dominating per-vector \texttt{USearch~I8} ($6{,}990\text{ QPS}$, $P99/P99.9 = 226.7/266.9\,\mu\text{s}$, $R@10 = 0.5915$) on all three axes. At fixed $\mathrm{ef}=64$, its latency is also lower than multi-layer \texttt{FAISS~HNSWFlat} ($6{,}935\text{ QPS}$, $220.2/271.0\,\mu\text{s}$) and \texttt{USearch~F32} ($3{,}587\text{ QPS}$, $459.9/543.3\,\mu\text{s}$), though those multi-layer indexes operate at much higher static recall ($0.9909$--$0.9942$); see Section~\ref{sec:limits} for this explicit architectural trade-off.
   \item \textbf{Per-vector vs.\ per-channel outlier behavior:} Under heavy-tailed outlier spikes, per-vector SQ8 without rotation collapses severely: on $100\text{k}\times 768\text{D}$ ($12\times$ outliers), Raw SQ8 drops to $0.2504$ and \texttt{USearch~I8} drops to $0.5915$, while Block-128 FWHT rescues Recall@10 to $0.6712$ ($+42.1\text{ pp}$ over Raw SQ8, $+8.0\text{ pp}$ over \texttt{USearch~I8}, exceeding FP32 $0.6647$). On $1{,}000{,}000 \times 128\text{D}$ ($15\times$ outliers), VeriRoute FWHT-SQ8 attains $R@10 = 0.6311$ at $9{,}451\text{ QPS 1T} / 21{,}957\text{ 8T}$, beating \texttt{USearch~I8} ($R@10 = 0.5309$, $4{,}654\text{ QPS 1T} / 17{,}317\text{ 8T}$) by \textbf{$+10.0\text{ pp}$ Recall@10 and $2.03\times$ 1T QPS}. By contrast, \texttt{FAISS~HNSWSQ} (\code{QT_8bit}) stores per-coordinate min/max scales ($2D$ floats), resisting fixed-channel outliers without rotation ($R@10 = 0.9446$), at the cost of requiring a static training pass and lacking zero-rebuild in-place deletions.
 \end{enumerate}
 
@@ -254,7 +255,7 @@ Table~\ref{tab:d768-p99}, Figure~\ref{fig:d768}, and Figure~\ref{fig:outliers} h
 \end{itemize}
 
 \paragraph{Prior-Art Audit \& Methodology Disclosure.}
-Direct primary-source queries on December~9, 2026 against the arXiv Atom API, Zenodo REST API, and OpenAlex API confirmed zero prior systems unifying Lean~4 machine-checked MERIT ABA-safe deletion, repaired \code{RP-Tuning} reachability, zero-padding overlapping Block-128 FWHT isometry, and TSan-verified lock-free 4-way AVX2 SQ8 routing under a million-scale dynamic benchmark (\code{reports/prior_art_report.json}). Automated AI proof and coding assistants were used to help draft Lean tactics, C99 test harnesses, and visualization scripts; all $25$ theorems are independently machine-checked inside the Lean~4.36.0 kernel and replayed in zero-dependency rational Python.
+Direct primary-source queries on December~9, 2026 against the arXiv Atom API, Zenodo REST API, and OpenAlex API confirmed zero prior systems unifying Lean~4 machine-checked MERIT ABA-safe deletion, repaired \code{RP-Tuning} reachability, zero-padding overlapping Block-128 FWHT isometry, and TSan-verified lock-free 4-way AVX2 SQ8 routing under a million-scale dynamic benchmark (\code{reports/prior_art_report.json}). Automated AI proof and coding assistants were used to help draft Lean tactics, C99 test harnesses, and visualization scripts; all $26$ theorems are independently machine-checked inside the Lean~4.36.0 kernel and replayed in zero-dependency rational Python.
 
 \bibliographystyle{plain}
 \bibliography{refs}

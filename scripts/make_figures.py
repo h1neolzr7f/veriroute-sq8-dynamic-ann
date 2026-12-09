@@ -108,22 +108,23 @@ def make_fig2(b7: dict) -> str:
     colors = ["#1B8A5A", "#5D6D7E", "#85929E", "#A6ACAF", "#C0392B"]
 
     qps = [m[k]["qps"] / 1000.0 for k in keys]
+    r10 = [m[k]["r10"] * 100.0 for k in keys]
     p50 = [m[k]["p50_us"] for k in keys]
     p99 = [m[k]["p99_us"] for k in keys]
     p999 = [m[k]["p999_us"] for k in keys]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.70), dpi=300)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.78), dpi=300)
     x = np.arange(len(names))
 
-    # Panel A: 1T QPS
+    # Panel A: 1T QPS with explicit Recall@10 annotations (transparent comparison!)
     bars = ax1.bar(x, qps, width=0.54, color=colors, alpha=0.92)
-    for bar, v in zip(bars, qps):
-        ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.24, f"{v:.2f}k",
-                 ha="center", va="bottom", fontsize=7.6, fontweight="bold" if v > 8.5 else "normal")
+    for bar, v, r in zip(bars, qps, r10):
+        ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.22, f"{v:.2f}k\n(R={r:.1f}%)",
+                 ha="center", va="bottom", fontsize=7.0, fontweight="bold" if v > 8.5 else "normal")
     ax1.set_xticks(x, names, fontsize=7.8)
     ax1.set_ylabel("1-Thread Throughput (kQPS)")
-    ax1.set_ylim(0, 10.6)
-    ax1.set_title("(a) 100k × 768D 1T Throughput", pad=8)
+    ax1.set_ylim(0, 11.4)
+    ax1.set_title("(a) 100k × 768D 1T QPS & Recall@10 (ef=64)", pad=8)
 
     # Panel B: Tail Latency P50 / P99 / P99.9
     w = 0.25
