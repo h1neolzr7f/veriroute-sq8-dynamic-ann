@@ -1,5 +1,7 @@
 # VeriRoute-SQ8: Machine-Checked Lock-Free 4×-Compressed Outlier-Resistant Dynamic Graph Vector Search
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24993239.svg)](https://doi.org/10.5281/zenodo.24993239)
+
 Companion formally verified preprint & reproducibility artifact for **VeriRoute-SQ8** (implemented as `vs_crouting.h` over `vs_merit_graph.h` in `veric-systems` v1.5).
 
 ## Key Verified Results

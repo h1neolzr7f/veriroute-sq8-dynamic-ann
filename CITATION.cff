@@ -37,6 +37,7 @@ authors:
     orcid: "https://orcid.org/0009-0002-4589-3749"
 date-released: "2026-12-09"
 version: "1.0.0"
+doi: "10.5281/zenodo.24993239"
 license: "CC-BY-4.0"
 keywords:
   - approximate nearest neighbor search
