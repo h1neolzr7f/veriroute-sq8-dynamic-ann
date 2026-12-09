@@ -3,7 +3,7 @@
 [![CI](https://github.com/h1neolzr7f/veriroute-sq8-dynamic-ann/actions/workflows/verify.yml/badge.svg)](https://github.com/h1neolzr7f/veriroute-sq8-dynamic-ann/actions/workflows/verify.yml)
 [![HF Space](https://img.shields.io/badge/HuggingFace-Interactive%20Lab-yellow.svg)](https://huggingface.co/spaces/master-is-six/verified-ai-systems-lab)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24993239.svg)](https://doi.org/10.5281/zenodo.24993239)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24994614.svg)](https://doi.org/10.5281/zenodo.24994614)
 
 Companion formally verified preprint & reproducibility artifact for **VeriRoute-SQ8** (implemented as `vs_crouting.h` over `vs_merit_graph.h` in `veric-systems` v1.5).
 

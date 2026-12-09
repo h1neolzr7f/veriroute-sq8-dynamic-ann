@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-09",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "creators": [
     {
       "name": "litangking",
@@ -51,7 +51,7 @@
       "orcid": "0009-0002-4589-3749"
     }
   ],
-  "description": "<p>We present VeriRoute-SQ8, a zero-dependency C99+AVX2 dynamic graph vector routing architecture backed by 25 machine-checked theorems in pure Lean 4.36.0 core (684 lines, 32,506 bytes, zero Mathlib, zero sorry, standard axioms only).</p><p>VeriRoute-SQ8 unifies MERIT 64-bit versioned-edge ABA-safe in-place deletion, sorted alpha-RNG pruning with repaired RP-Tuning reachability (including a formal witness of a reciprocal typo in Theorem 3.1 of arXiv:2602.08097v1), zero-padding two-pass overlapping Block-128 FWHT rotation (exact L2 isometry at D=768 with 0% padding waste and 3.35x outlier crest-factor suppression), and 4-way batched zero-cancellation full-8-bit AVX2 SQ8 distance evaluation proven int32 overflow-free up to D=32,768 inside a lock-free query context verified race-free under 8-thread GCC ThreadSanitizer.</p><p>Across official SIFT-1M (1,000,000 x 128D), VeriRoute-SQ8 achieves 1.70x-1.96x 1T speedups over FP32 at equal M=32 edge budget with zero Recall@10 loss, deletes 500,000 vectors in place with 0 stale IDs and 0 rebuilds, and beats USearch I8 by +10.0 pp Recall@10 and 2.03x 1T QPS under 15x million-scale outliers. On 100,000 x 768D non-power-of-two embeddings (12x outliers), it delivers 8,818 QPS 1T and P50/P99/P99.9 = 106/202/256 us, outperforming FAISS HNSWFlat and USearch F32/I8 on both 1T throughput and tail latency.</p>",
+  "description": "<p>We present VeriRoute-SQ8, a zero-dependency C99+AVX2 dynamic graph vector routing architecture backed by 26 machine-checked theorems in pure Lean 4.36.0 core (711 lines, 33,994 bytes, zero Mathlib, zero sorry, standard axioms only).</p><p>VeriRoute-SQ8 unifies MERIT 64-bit versioned-edge ABA-safe in-place deletion, sorted alpha-RNG pruning with repaired RP-Tuning reachability (including a formal witness of a reciprocal typo in Theorem 3.1 of arXiv:2602.08097v1), zero-padding two-pass overlapping Block-128 FWHT rotation (inductively proven stagewise L2 isometry and cyclic-shift isometry at D=768 with 0% padding waste and 3.35x outlier crest-factor suppression), and 4-way batched zero-cancellation full-8-bit AVX2 SQ8 distance evaluation proven int32 overflow-free up to D=32,768 inside a lock-free query context verified race-free under 8-thread GCC ThreadSanitizer.</p><p>Across official SIFT-1M (1,000,000 x 128D), VeriRoute-SQ8 achieves 1.70x-1.96x 1T speedups over FP32 at equal M=32 edge budget with zero Recall@10 loss, deletes 500,000 vectors in place with 0 stale IDs and 0 rebuilds, and beats USearch I8 by +10.0 pp Recall@10 and 2.03x 1T QPS under 15x million-scale outliers. On 100,000 x 768D non-power-of-two embeddings (12x outliers), it delivers 8,818 QPS 1T and P50/P99/P99.9 = 106/202/256 us at R@10 = 0.6712 (rescuing +42.1 pp over unrotated SQ8 and beating USearch I8 0.5915 by +8.0 pp at 1.26x higher QPS, while explicitly trading lower static recall than multi-layer FAISS HNSWFlat 0.9909 for flat single-layer in-place deletion and lower tail latency). Version 1.0.1 upgrades Lean proofs to 26 theorems (inductive fwht_stage_l2_isometry and cyclic_shift_l2_isometry), prints explicit R@10 on Figure 2, and adds live GitHub Actions CI verification.</p>",
   "access_right": "open",
   "license": "cc-by-4.0",
   "keywords": [
@@ -84,7 +84,12 @@
       "identifier": "https://arxiv.org/abs/2605.06014",
       "relation": "references",
       "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/h1neolzr7f/veriroute-sq8-dynamic-ann/tree/v1.0.1",
+      "relation": "isSupplementTo",
+      "scheme": "url"
     }
   ],
-  "notes": "Lean 4.36.0 pure-core proof (zero Mathlib, zero sorry, zero native_decide). Proof SHA-256: e14e819d2259ba3b2af1e9d74fea6f896d1ff4d1edc29b734bd57921175be303."
+  "notes": "v1.0.1: Lean 4.36.0 pure-core proof (26 theorems, 711 lines, zero Mathlib, zero sorry, zero native_decide). Proof SHA-256: f0fd7fb1c765c70cbceec3665a2ac5339744bfa762f522c8bb4a94c06c5ea05."
 }

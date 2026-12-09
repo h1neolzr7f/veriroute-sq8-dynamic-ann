@@ -1,13 +1,14 @@
 {
   "repo": "veriroute-sq8-dynamic-ann",
-  "zenodo_record_id": 24993239,
-  "doi": "10.5281/zenodo.24993239",
-  "doi_url": "https://doi.org/10.5281/zenodo.24993239",
+  "zenodo_record_id": 24994614,
+  "doi": "10.5281/zenodo.24994614",
+  "doi_url": "https://doi.org/10.5281/zenodo.24994614",
   "conceptdoi": "10.5281/zenodo.24993238",
   "conceptdoi_url": "https://doi.org/10.5281/zenodo.24993238",
-  "record_html": "https://zenodo.org/record/24993239",
+  "previous_version_doi": "10.5281/zenodo.24993239",
+  "record_html": "https://zenodo.org/record/24994614",
   "publication_date": "2026-12-09",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "VeriRoute-SQ8: Machine-Checked Lock-Free 4x-Compressed Outlier-Resistant Dynamic Graph Vector Search",
   "creators": [
     {
@@ -57,10 +58,13 @@
     }
   ],
   "files": [
+    "veriroute-sq8-dynamic-ann-v1.0.1.pdf",
+    "bench_1m_results.json",
     "review_harness_report.json",
-    "prior_art_report.json",
-    "veriroute-sq8-dynamic-ann-v1.0.0.pdf",
+    "VeriRouteSQ8Invariant.lean",
     "verification_report.json",
-    "VeriRouteSQ8Invariant.lean"
+    "bench_768d_p99_results.json",
+    "prior_art_report.json",
+    "bench_1m_m32_results.json"
   ]
 }
