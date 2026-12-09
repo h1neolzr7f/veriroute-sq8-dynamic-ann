@@ -8,7 +8,7 @@ Machine-checks the four formal pillars of VeriRoute-SQ8 (`veric-systems` v1.5):
   1. MERIT Versioned-Edge ABA-Safe In-Place Deletion & Slot Reuse (9 theorems)
   2. Robust α-RNG Pruning & Repaired RP-Tuning Reachability (`arXiv:2602.08097`) (5 theorems)
   3. Zero-`sqrt` CRouting Pruning, Lossless Prefix Early-Exit & 2-Stage SQ8 Soundness (7 theorems)
-  4. Zero-Padding Block-FWHT Butterfly Stage & Cyclic Shift L2 Isometry + AVX2 `int32` Safety (5 theorems)
+  4. Zero-Padding Block-FWHT Butterfly Stage & Cyclic Shift L2 Isometry, Quantization Error Bound & AVX2 `int32` Safety (7 theorems; 28 total)
 -/
 
 namespace VeriRouteSQ8Invariant
@@ -701,11 +701,117 @@ theorem cyclic_shift_l2_isometry {m k : Nat} (f : Fin (m + k) → Rat) :
   rw [finSum_append f, Rat.add_comm]
 
 /-- Exact AVX2 full-8-bit SQ8 accumulator overflow freedom (`vs_sq8_l2sq_u8`):
-    For `u_a, u_b ∈ [0, 255]` (`|u_a - u_b| ≤ 255`) and any embedding dimension `d ≤ 32768`,
-    the exact squared L2 integer sum is strictly below `2^31 = 2147483648` (`INT32_MAX`),
-    proving zero signed 32-bit overflow in `_mm256_madd_epi16` + `_mm256_add_epi32`. -/
+    For `u_a, u_b ∈ [0, 255]` (`|u_a - u_b| ≤ 255`) and any embedding dimension `d ≤ 32768`
+    (enforced at runtime in C via `VS_SQ8_MAX_DIM_PAD = 32768u`), the exact squared L2 integer sum
+    is strictly below `2^31 = 2147483648` (`INT32_MAX`), proving zero signed 32-bit overflow in
+    `_mm256_madd_epi16` + `_mm256_add_epi32`. -/
 theorem sq8_u8_madd_no_overflow (d : Nat) (hd : d ≤ 32768) :
     d * (255 * 255) < 2147483648 := by
   omega
+
+/-- Per-lane AVX2 intermediate accumulator overflow freedom (`vs_sq8_l2sq_u8` & `vs_sq8_l2sq_u8_4x`):
+    Checks EVERY intermediate horizontal reduction stage in the 4-way AVX2 kernel for `d ≤ 32768`:
+      - per-lane accumulator (`d / 8` squared diffs per 32-bit lane)
+      - first `hadd_epi32` pair sum (`d / 4`)
+      - second `hadd_epi32` quad sum (`d / 2`)
+      - final 128-bit `lo + hi` sum (`d`)
+    all remain strictly below `2^31`. -/
+theorem sq8_u8_avx2_all_stages_no_overflow (d : Nat) (hd : d ≤ 32768) :
+    (d / 8) * (255 * 255) < 2147483648 ∧
+    (d / 4) * (255 * 255) < 2147483648 ∧
+    (d / 2) * (255 * 255) < 2147483648 ∧
+    d * (255 * 255) < 2147483648 := by
+  omega
+
+/-- Per-coordinate rational quantization L2² error decomposition (V08):
+    For any unclipped coordinate pair with `|a - b| ≤ 2 * δ` and `|a|, |b| ≤ B`
+    (where `a = q_i - v_i` and `b = q_hat_i - v_hat_i`, and `δ = half_step` for uniform
+    quantization within `[glo, ghi]`), the squared-difference error satisfies
+    `-(4 * δ * B) ≤ a^2 - b^2 ≤ 4 * δ * B` in exact rational arithmetic.
+    (Note: coordinates clipped outside `[glo, ghi]` and IEEE-754 float32 rounding are outside
+    this unclipped rational bound and are measured empirically via saturation telemetry.) -/
+theorem sq8_coord_sq_error_bound (a b δ B : Rat)
+    (hδ : (0 : Rat) ≤ δ) (hB : (0 : Rat) ≤ B)
+    (hdiff_lo : -(2 * δ) ≤ a - b) (hdiff_hi : a - b ≤ 2 * δ)
+    (ha_lo : -B ≤ a) (ha_hi : a ≤ B)
+    (hb_lo : -B ≤ b) (hb_hi : b ≤ B) :
+    -(4 * δ * B) ≤ a * a - b * b ∧ a * a - b * b ≤ 4 * δ * B := by
+  have hfact : a * a - b * b = (a - b) * (a + b) := by grind
+  rw [hfact]
+  have hsum_lo : -(2 * B) ≤ a + b := by grind
+  have hsum_hi : a + b ≤ 2 * B := by grind
+  have hmul : ∀ u v U V : Rat, (0 : Rat) ≤ U → (0 : Rat) ≤ V →
+      -U ≤ u → u ≤ U → -V ≤ v → v ≤ V → -(U * V) ≤ u * v ∧ u * v ≤ U * V := by
+    intro u v U V hU hV hu1 hu2 hv1 hv2
+    by_cases hu : (0 : Rat) ≤ u
+    · by_cases hv : (0 : Rat) ≤ v
+      · constructor
+        · have h0 : (0 : Rat) ≤ u * v := Rat.mul_nonneg hu hv
+          have h1 : -(U * V) ≤ 0 := by
+            have := Rat.mul_nonneg hU hV
+            grind
+          exact Rat.le_trans h1 h0
+        · have h1 : u * v ≤ U * v := by
+            have := Rat.mul_nonneg (rat_sub_nonneg_of_le hu2) hv
+            grind
+          have h2 : U * v ≤ U * V := by
+            have := Rat.mul_nonneg hU (rat_sub_nonneg_of_le hv2)
+            grind
+          exact Rat.le_trans h1 h2
+      · have hvn : (0 : Rat) ≤ -v := by grind
+        have hvn_le : -v ≤ V := by grind
+        have h1 : u * (-v) ≤ U * (-v) := by
+          have := Rat.mul_nonneg (rat_sub_nonneg_of_le hu2) hvn
+          grind
+        have h2 : U * (-v) ≤ U * V := by
+          have := Rat.mul_nonneg hU (rat_sub_nonneg_of_le hvn_le)
+          grind
+        have hprod : u * (-v) ≤ U * V := Rat.le_trans h1 h2
+        have hneg : -(U * V) ≤ u * v := by grind
+        have hpos : u * v ≤ U * V := by
+          have h0 : u * v ≤ 0 := by
+            have := Rat.mul_nonneg hu hvn
+            grind
+          exact Rat.le_trans h0 (Rat.mul_nonneg hU hV)
+        exact ⟨hneg, hpos⟩
+    · have hun : (0 : Rat) ≤ -u := by grind
+      have hun_le : -u ≤ U := by grind
+      by_cases hv : (0 : Rat) ≤ v
+      · have h1 : (-u) * v ≤ U * v := by
+          have := Rat.mul_nonneg (rat_sub_nonneg_of_le hun_le) hv
+          grind
+        have h2 : U * v ≤ U * V := by
+          have := Rat.mul_nonneg hU (rat_sub_nonneg_of_le hv2)
+          grind
+        have hprod : (-u) * v ≤ U * V := Rat.le_trans h1 h2
+        have hneg : -(U * V) ≤ u * v := by grind
+        have hpos : u * v ≤ U * V := by
+          have h0 : u * v ≤ 0 := by
+            have := Rat.mul_nonneg hun hv
+            grind
+          exact Rat.le_trans h0 (Rat.mul_nonneg hU hV)
+        exact ⟨hneg, hpos⟩
+      · have hvn : (0 : Rat) ≤ -v := by grind
+        have hvn_le : -v ≤ V := by grind
+        have h1 : (-u) * (-v) ≤ U * (-v) := by
+          have := Rat.mul_nonneg (rat_sub_nonneg_of_le hun_le) hvn
+          grind
+        have h2 : U * (-v) ≤ U * V := by
+          have := Rat.mul_nonneg hU (rat_sub_nonneg_of_le hvn_le)
+          grind
+        have hprod : (-u) * (-v) ≤ U * V := Rat.le_trans h1 h2
+        have heq : (-u) * (-v) = u * v := by grind
+        rw [heq] at hprod
+        have h0 : (0 : Rat) ≤ u * v := by
+          have := Rat.mul_nonneg hun hvn
+          grind
+        have hneg : -(U * V) ≤ u * v := by
+          have := Rat.mul_nonneg hU hV
+          grind
+        exact ⟨hneg, hprod⟩
+  have hres := hmul (a - b) (a + b) (2 * δ) (2 * B) (by grind) (by grind) hdiff_lo hdiff_hi hsum_lo hsum_hi
+  have heq4 : (2 * δ) * (2 * B) = 4 * δ * B := by grind
+  rw [heq4] at hres
+  exact hres
 
 end VeriRouteSQ8Invariant

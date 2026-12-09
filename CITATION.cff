@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use VeriRoute-SQ8, its Lean 4 formal invariants, or benchmark archives, please cite it as below."
 type: article
-title: "VeriRoute-SQ8: Machine-Checked Lock-Free 4x-Compressed Outlier-Resistant Dynamic Graph Vector Search"
+title: "VeriRoute-SQ8: Machine-Checked Outlier-Resistant Dynamic Graph Vector Search with 4x Traversal Code Compression and Quiescent-Read Concurrency"
 authors:
   - family-names: "litangking"
     alias: "h1neolzr7f"
@@ -36,7 +36,7 @@ authors:
     affiliation: "理塘学术俱乐部"
     orcid: "https://orcid.org/0009-0002-4589-3749"
 date-released: "2026-12-09"
-version: "1.0.1"
+version: "1.0.2"
 doi: "10.5281/zenodo.24994614"
 license: "CC-BY-4.0"
 keywords:

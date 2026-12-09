@@ -2,19 +2,19 @@
   "all_passed": true,
   "claim_evidence": [
     {
-      "check": "Claim-Evidence: Proof SHA-256 (f0fd07fb1c765c70cbceec3665a2ac5339744bfa762f522c8bb4a94c06c5ea05)",
+      "check": "Claim-Evidence: Proof SHA-256 (dfcadc38aeeb47ece54a23775c867062e7c6c4bd1e0112c3b06097b625a49365)",
       "pass": true
     },
     {
-      "check": "Claim-Evidence: Lean lines (711)",
+      "check": "Claim-Evidence: Lean lines (817)",
       "pass": true
     },
     {
-      "check": "Claim-Evidence: Lean bytes (33{,}994)",
+      "check": "Claim-Evidence: Lean bytes (38{,}987)",
       "pass": true
     },
     {
-      "check": "Claim-Evidence: Public theorem count (26)",
+      "check": "Claim-Evidence: Public theorem count (28)",
       "pass": true
     },
     {
@@ -42,27 +42,27 @@
       "pass": true
     },
     {
-      "check": "Claim-Evidence: SIFT-1M 15x outlier FWHT R@10 (0.6311)",
+      "check": "Claim-Evidence: Real BGE-768D ef128 1T QPS (3{,}350)",
       "pass": true
     },
     {
-      "check": "Claim-Evidence: 768D FWHT 1T QPS (8{,}818)",
+      "check": "Claim-Evidence: Real BGE-768D ef128 R@10 (0.9579)",
       "pass": true
     },
     {
-      "check": "Claim-Evidence: 768D FWHT P99 us (201.6)",
+      "check": "Claim-Evidence: Real BGE-768D post-delete R@10 (0.9642)",
       "pass": true
     },
     {
-      "check": "Claim-Evidence: 768D FWHT P99.9 us (256.2)",
+      "check": "Claim-Evidence: Synth 12x 768D ef128 1T QPS (3{,}655)",
       "pass": true
     },
     {
-      "check": "Claim-Evidence: 768D FWHT R@10 (0.6712)",
+      "check": "Claim-Evidence: Synth 12x 768D ef128 R@10 (0.9925)",
       "pass": true
     },
     {
-      "check": "Lean declaration & line traceability (26 theorems)",
+      "check": "Lean declaration & line traceability (28 theorems)",
       "pass": true,
       "missing": [],
       "wrong_lines": []
@@ -123,7 +123,7 @@
           "Zero secrets/tokens detected": true
         },
         "secret_hits": [],
-        "total_bytes": 494357
+        "total_bytes": 598733
       }
     }
   }

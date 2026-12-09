@@ -22,6 +22,11 @@ def audit_claim_evidence() -> list[dict]:
     fw = v["crouting_and_block_fwht_verify"]
     bm = v["benchmark_archive_summary"]
 
+    b_real = json.load(open(os.path.join(REPO_ROOT, "data", "bench_real_bge768d_pareto_v2.json"), encoding="utf-8"))
+    b_syn = json.load(open(os.path.join(REPO_ROOT, "data", "bench_synth768d_pareto_v2.json"), encoding="utf-8"))
+    real_fw = b_real["methods"]["veric_sq8_fwht_2stage_1t"]["pareto"]["ef128"]
+    syn_fw = b_syn["methods"]["veric_sq8_fwht_2stage_1t"]["pareto"]["ef128"]
+
     checks = []
     expected = [
         ("Proof SHA-256", la["proof_sha256"]),
@@ -34,11 +39,11 @@ def audit_claim_evidence() -> list[dict]:
         ("SQ8 int32 max bound", f"{fw['sq8_u8_d32768_max_sum']:,}".replace(",", "{,}")),
         ("SIFT-1M M32 ef48 1T QPS", f"{int(round(bm['sift1m_m32_ef48_fwht_1t_qps'])):,}".replace(",", "{,}")),
         ("SIFT-1M M32 ef192 R@10", f"{bm['sift1m_m32_ef192_fwht_r10']:.4f}"),
-        ("SIFT-1M 15x outlier FWHT R@10", f"{bm['sift1m_15x_outlier_fwht_r10']:.4f}"),
-        ("768D FWHT 1T QPS", f"{int(round(bm['d768_fwht_1t_qps'])):,}".replace(",", "{,}")),
-        ("768D FWHT P99 us", f"{bm['d768_fwht_p99_us']:.1f}"),
-        ("768D FWHT P99.9 us", f"{bm['d768_fwht_p999_us']:.1f}"),
-        ("768D FWHT R@10", f"{bm['d768_fwht_r10']:.4f}"),
+        ("Real BGE-768D ef128 1T QPS", f"{int(round(real_fw['qps'])):,}".replace(",", "{,}")),
+        ("Real BGE-768D ef128 R@10", f"{real_fw['r10']:.4f}"),
+        ("Real BGE-768D post-delete R@10", f"{b_real['dynamic_churn']['post_delete_surviving_r10_fwht']:.4f}"),
+        ("Synth 12x 768D ef128 1T QPS", f"{int(round(syn_fw['qps'])):,}".replace(",", "{,}")),
+        ("Synth 12x 768D ef128 R@10", f"{syn_fw['r10']:.4f}"),
     ]
     for label, val in expected:
         ok = (val in tex) or (val.replace("{,}", "") in tex)

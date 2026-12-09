@@ -1,7 +1,7 @@
 {
-  "timestamp_utc": "2026-12-09T05:32:01.386936+00:00",
+  "timestamp_utc": "2026-12-09T06:09:54.515332+00:00",
   "all_checks_passed": true,
-  "elapsed_total_sec": 2.599,
+  "elapsed_total_sec": 5.123,
   "merit_and_prune_rational_verify": {
     "merit_codec_and_lifecycle_trials": 500,
     "aba_16bit_wrap_counterexample_verified": true,
@@ -38,8 +38,8 @@
     "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
     "lean_exit_code": 0,
     "lean_stderr": "",
-    "lean_elapsed_sec": 1.15,
-    "proof_sha256": "f0fd07fb1c765c70cbceec3665a2ac5339744bfa762f522c8bb4a94c06c5ea05",
+    "lean_elapsed_sec": 2.263,
+    "proof_sha256": "dfcadc38aeeb47ece54a23775c867062e7c6c4bd1e0112c3b06097b625a49365",
     "axioms_used": [
       "Classical.choice",
       "Quot.sound",
@@ -47,9 +47,9 @@
     ],
     "standard_axioms_only": true,
     "static_hygiene": {
-      "lines": 711,
-      "bytes": 33994,
-      "public_theorem_count": 26,
+      "lines": 817,
+      "bytes": 38987,
+      "public_theorem_count": 28,
       "definition_count": 13,
       "forbidden_tokens": []
     },
@@ -156,7 +156,15 @@
       },
       {
         "name": "sq8_u8_madd_no_overflow",
-        "line": 707
+        "line": 708
+      },
+      {
+        "name": "sq8_u8_avx2_all_stages_no_overflow",
+        "line": 719
+      },
+      {
+        "name": "sq8_coord_sq_error_bound",
+        "line": 733
       }
     ]
   }

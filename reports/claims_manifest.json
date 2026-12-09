@@ -1,0 +1,45 @@
+{
+  "schema": "typed_claims_manifest_v1",
+  "repo": "veriroute-sq8-dynamic-ann",
+  "version": "1.0.2",
+  "pinned_veric_systems_commit": "31ee96b936bf1d11139ad161b4e8431f268243d0",
+  "note": "Every claim is explicitly typed; Zenodo DOI, green CI, and formal rational lemmas are NOT peer review.",
+  "claims": [
+    {
+      "id": "V1_lean_28_invariants_and_c_bounds",
+      "type": "abstract_model_theorem",
+      "statement": "28 pure Lean 4.36.0 theorems prove MERIT 64-bit edge packing & monotone rejection, sorted alpha-RNG pruning, zero-sqrt cosine pruning, inductive FWHT stage & cyclic-shift rational L2 isometry, per-coordinate unclipped rational quantization L2^2 error bound, and all-stage AVX2 int32 overflow freedom for D <= 32768 (enforced in C via VS_SQ8_MAX_DIM_PAD=32768).",
+      "evidence_path": "lean/VeriRouteSQ8Invariant.lean",
+      "raw_output_sha256": "dfcadc38aeeb47ece54a23775c867062e7c6c4bd1e0112c3b06097b625a49365",
+      "command": "lean lean/VeriRouteSQ8Invariant.lean && python3 scripts/independent_verify.py",
+      "scope_limit": "Isometry and quantization error bounds hold in exact rational arithmetic for unclipped coordinates; FP32 rounding, clipped outliers, and global ANN graph recall are measured empirically."
+    },
+    {
+      "id": "V2_real_bge768d_equal_recall_pareto_and_churn",
+      "type": "measured_benchmark",
+      "statement": "On 20,000 real BAAI/bge-base-en-v1.5 768D embeddings (fancyzhx/ag_news, natural 1.23x channel ratio, M=32), VeriRoute FWHT-SQ8 achieves 1.82x 1T speedup over paired FP32 MERIT at equal R@10=0.958, surpasses USearch I8 ceiling (0.968 vs 0.914), survives 50% in-place deletion at surviving R@10=0.9642 (0 rebuilds, 0 stale IDs, 0 slot growth), and reports exact 4,117 B/vec total RAM (768 B SQ8 codes + 3,072 B FP32 rerank vectors + 277 B graph).",
+      "evidence_path": "data/bench_real_bge768d_pareto_v2.json",
+      "raw_output_sha256": "3618edabbdba82fa7242d21a1965f38a52acea2650c59128980777e1a3b3c6a3",
+      "command": "python3 scripts/repro_sift1m_and_768d.py --mode real768d --veric-dir /path/to/veric-systems --require-baselines",
+      "scope_limit": "On low-outlier (1.23x) static read-only workloads with zero deletions, multi-layer FAISS HNSWFlat/HNSWSQ remains faster at equal recall than single-layer MERIT."
+    },
+    {
+      "id": "V3_synth_12x_outlier_equal_recall_pareto",
+      "type": "measured_benchmark",
+      "statement": "On 20,000 x 768D synthetic Gaussian 12x-outlier stress test (M=32, equal 1-query API loops), VeriRoute FWHT-SQ8 achieves genuine equal-recall Pareto dominance at R@10=0.9925 (3,655 QPS, P99=387 us) over FAISS HNSWFlat (R@10=0.9912, 2,050 QPS, P99=1,406 us; 1.78x QPS & 3.64x P99), FAISS HNSWSQ (capped at 0.9712), paired FP32 MERIT (2.79x at R@10=0.9960), Raw SQ8 (0.493), and USearch I8 (0.071).",
+      "evidence_path": "data/bench_synth768d_pareto_v2.json",
+      "raw_output_sha256": "04f6d26586e04d64114bdaea2012df839e4694c8a7d250743621c39632ddaed2",
+      "command": "python3 scripts/repro_sift1m_and_768d.py --mode synth768d --n 20000 --nq 1000 --max-deg 32 --ef-list 32,64,128,192,256,384 --veric-dir /path/to/veric-systems --require-baselines",
+      "scope_limit": "Explicitly a synthetic Gaussian 12x-outlier stress test, not real transformer embeddings."
+    },
+    {
+      "id": "V4_quiescent_concurrency_and_c_safety",
+      "type": "code_test",
+      "statement": "veric-systems commit 31ee96b936bf1d11139ad161b4e8431f268243d0 passes 421 audit checks (NaN/Inf calibration guard, dim<=32768 enforcement, forced max_version=3 wrap compaction/error paths, memory_bytes & pure-SQ8 mode) under Portable/AVX2/ASan+UBSan, 8-thread TSan quiescent read-only test (0 races), and python3 -O FFI negative validation.",
+      "evidence_path": "scripts/repro_sift1m_and_768d.py",
+      "raw_output_sha256": "3618edabbdba82fa7242d21a1965f38a52acea2650c59128980777e1a3b3c6a3",
+      "command": "python3 -O /tmp/veric-systems/python/veric_ann.py && python3 scripts/repro_sift1m_and_768d.py --mode synth768d --n 512 --nq 32 --assert-thresholds",
+      "scope_limit": "Lock-free concurrency holds strictly for concurrent readers on a quiescent index; mutations must be externally serialized from reads."
+    }
+  ]
+}

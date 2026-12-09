@@ -45,9 +45,9 @@ def make_fig1(bm: dict, b1: dict) -> str:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.75), dpi=300)
 
     # Panel A: SIFT-1M M=32 Pareto Curve
-    ax1.plot(r_fp32, q_fp32, marker="^", linewidth=2.0, markersize=5.5, color="#7F8C8D", label="MERIT FP32 (1T, 512 MB)")
-    ax1.plot(r_fwht, q_fwht1, marker="o", linewidth=2.2, markersize=5.8, color="#1F77B4", label="VeriRoute-SQ8 (1T, 128 MB)")
-    ax1.plot(r_fwht, q_fwht8, marker="s", linewidth=2.2, markersize=5.5, color="#1B8A5A", label="VeriRoute-SQ8 (8T Lock-Free)")
+    ax1.plot(r_fp32, q_fp32, marker="^", linewidth=2.0, markersize=5.5, color="#7F8C8D", label="MERIT FP32 (1T, 512 MB vecs)")
+    ax1.plot(r_fwht, q_fwht1, marker="o", linewidth=2.2, markersize=5.8, color="#1F77B4", label="VeriRoute-SQ8 (1T, 128 MB codes)")
+    ax1.plot(r_fwht, q_fwht8, marker="s", linewidth=2.2, markersize=5.5, color="#1B8A5A", label="VeriRoute-SQ8 (8T Quiescent Read)")
     ax1.annotate("1.93× (ef=48)", (r_fwht[0], q_fwht1[0]), textcoords="offset points", xytext=(8, 7),
                  fontsize=7.4, fontweight="bold", color="#154360")
     ax1.annotate("1.85× (ef=192)\nR@10=86.3%", (r_fwht[-1], q_fwht1[-1]), textcoords="offset points", xytext=(-56, 15),
@@ -83,7 +83,7 @@ def make_fig1(bm: dict, b1: dict) -> str:
     x = np.arange(len(cats))
     w = 0.36
     ax2.bar(x - w / 2, qps_1t, w, color="#1F77B4", alpha=0.92, label="1T FWHT-SQ8")
-    b_8t = ax2.bar(x + w / 2, qps_8t, w, color="#1B8A5A", alpha=0.92, label="8T Lock-Free")
+    b_8t = ax2.bar(x + w / 2, qps_8t, w, color="#1B8A5A", alpha=0.92, label="8T Quiescent Read")
     for bar, rlab in zip(b_8t, r_labels):
         h = bar.get_height()
         ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.0, f"{h:.1f}k\n({rlab})",
@@ -101,46 +101,54 @@ def make_fig1(bm: dict, b1: dict) -> str:
     return out
 
 
-def make_fig2(b7: dict) -> str:
-    m = b7["methods"]
-    names = ["VeriRoute\nSQ8", "FAISS\nFlat", "FAISS\nSQ8", "USearch\nF32", "USearch\nI8"]
-    keys = ["veric_sq8_fwht_1t", "faiss_hnsw_flat_1t", "faiss_hnsw_sq8_1t", "usearch_f32_1t", "usearch_i8_1t"]
-    colors = ["#1B8A5A", "#5D6D7E", "#85929E", "#A6ACAF", "#C0392B"]
+def make_fig2(b_real: dict, b_syn: dict) -> str:
+    """Equal-Recall Pareto Curves (1T QPS vs Recall@10, M=32, equal 1-query API loops)."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.85), dpi=300)
 
-    qps = [m[k]["qps"] / 1000.0 for k in keys]
-    r10 = [m[k]["r10"] * 100.0 for k in keys]
-    p50 = [m[k]["p50_us"] for k in keys]
-    p99 = [m[k]["p99_us"] for k in keys]
-    p999 = [m[k]["p999_us"] for k in keys]
+    def _plot_panel(ax, data, efs, title, xlim, ylim):
+        specs = [
+            ("veric_sq8_fwht_2stage_1t", "VeriRoute FWHT-SQ8 (2-stage)", "#1B8A5A", "o", 2.2),
+            ("veric_sq8_fwht_pure_sq8_1t", "VeriRoute FWHT (Pure SQ8)", "#117A65", "D", 1.7),
+            ("veric_fp32_merit_paired_1t", "MERIT FP32 (Paired)", "#7F8C8D", "^", 1.7),
+            ("faiss_hnsw_flat_1t", "FAISS HNSWFlat (Static)", "#2E86C1", "s", 1.9),
+            ("faiss_hnsw_sq8_1t", "FAISS HNSWSQ (Static)", "#8E44AD", "v", 1.7),
+            ("usearch_i8_1t", "USearch I8", "#C0392B", "x", 1.6),
+        ]
+        for key, lab, col, mk, lw in specs:
+            par = data["methods"][key]["pareto"]
+            rs = [par[f"ef{e}"]["r10"] * 100.0 for e in efs]
+            qs = [par[f"ef{e}"]["qps"] / 1000.0 for e in efs]
+            ax.plot(rs, qs, marker=mk, linewidth=lw, markersize=4.6, color=col, label=lab)
+        ax.set_xlabel("Recall@10 (%)")
+        ax.set_ylabel("1-Thread Throughput (kQPS)")
+        ax.set_xlim(*xlim)
+        ax.set_ylim(*ylim)
+        ax.set_title(title, pad=8)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.78), dpi=300)
-    x = np.arange(len(names))
+    _plot_panel(
+        ax1, b_real, [16, 32, 64, 96, 128, 192, 256, 384],
+        "(a) Real BGE-base 768D (1.23×)", (88.0, 100.5), (0, 19.5)
+    )
+    ax1.legend(loc="upper right", frameon=True, framealpha=0.94, edgecolor="#CCCCCC", fontsize=6.4)
 
-    # Panel A: 1T QPS with explicit Recall@10 annotations (transparent comparison!)
-    bars = ax1.bar(x, qps, width=0.54, color=colors, alpha=0.92)
-    for bar, v, r in zip(bars, qps, r10):
-        ax1.text(bar.get_x() + bar.get_width() / 2, v + 0.22, f"{v:.2f}k\n(R={r:.1f}%)",
-                 ha="center", va="bottom", fontsize=7.0, fontweight="bold" if v > 8.5 else "normal")
-    ax1.set_xticks(x, names, fontsize=7.8)
-    ax1.set_ylabel("1-Thread Throughput (kQPS)")
-    ax1.set_ylim(0, 11.4)
-    ax1.set_title("(a) 100k × 768D 1T QPS & Recall@10 (ef=64)", pad=8)
+    _plot_panel(
+        ax2, b_syn, [32, 64, 128, 192, 256, 384],
+        "(b) Synthetic 12× Outliers (M=32)", (88.0, 100.5), (0, 11.8)
+    )
+    # Highlight genuine equal-recall R@10=99.25% dominance over FAISS HNSWFlat (99.12%)
+    fw128 = b_syn["methods"]["veric_sq8_fwht_2stage_1t"]["pareto"]["ef128"]
+    ax2.annotate(
+        "R=99.3%: 1.78× QPS\n& 3.64× P99 vs FAISS",
+        xy=(fw128["r10"] * 100.0, fw128["qps"] / 1000.0),
+        xytext=(94.0, 9.2),
+        fontsize=6.7, fontweight="bold", color="#145A32",
+        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#1B8A5A", alpha=0.92),
+        arrowprops=dict(arrowstyle="->", color="#145A32", lw=0.9),
+    )
+    ax2.text(88.8, 0.55, "Raw SQ8 ≤ 49.3%, USearch I8 ≤ 7.1% (off-scale)",
+             fontsize=6.5, color="#922B21", style="italic")
 
-    # Panel B: Tail Latency P50 / P99 / P99.9
-    w = 0.25
-    ax2.bar(x - w, p50, w, color="#2E86C1", alpha=0.92, label="P50")
-    ax2.bar(x, p99, w, color="#E67E22", alpha=0.92, label="P99")
-    ax2.bar(x + w, p999, w, color="#C0392B", alpha=0.90, label="P99.9")
-    ax2.annotate("202 / 256 µs", (0.15, 265), textcoords="offset points", xytext=(8, 12),
-                 ha="center", fontsize=7.4, fontweight="bold", color="#145A32",
-                 arrowprops=dict(arrowstyle="->", color="#145A32", lw=0.8))
-    ax2.set_xticks(x, names, fontsize=7.8)
-    ax2.set_ylabel("Latency (µs, lower = better)")
-    ax2.set_ylim(0, 620)
-    ax2.set_title("(b) Tail Latency (P50 / P99 / P99.9)", pad=8)
-    ax2.legend(loc="upper left", ncol=3, frameon=True, framealpha=0.95, edgecolor="#CCCCCC", fontsize=7.3)
-
-    fig.subplots_adjust(wspace=0.30)
+    fig.subplots_adjust(wspace=0.28)
     out = os.path.join(FIG_DIR, "fig2_768d_p99_showdown.pdf")
     fig.savefig(out, bbox_inches="tight")
     plt.close(fig)
@@ -196,8 +204,10 @@ def main() -> None:
     b1 = json.load(open(os.path.join(DATA_DIR, "bench_1m_results.json"), encoding="utf-8"))
     bm = json.load(open(os.path.join(DATA_DIR, "bench_1m_m32_results.json"), encoding="utf-8"))
     b7 = json.load(open(os.path.join(DATA_DIR, "bench_768d_p99_results.json"), encoding="utf-8"))
+    b_real = json.load(open(os.path.join(DATA_DIR, "bench_real_bge768d_pareto_v2.json"), encoding="utf-8"))
+    b_syn = json.load(open(os.path.join(DATA_DIR, "bench_synth768d_pareto_v2.json"), encoding="utf-8"))
     print("Generated:", make_fig1(bm, b1))
-    print("Generated:", make_fig2(b7))
+    print("Generated:", make_fig2(b_real, b_syn))
     print("Generated:", make_fig3(b1, b7))
 
 
