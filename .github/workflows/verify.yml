@@ -31,7 +31,7 @@ jobs:
         run: |
           pip install --quiet "numpy==2.2.3"
           git clone https://github.com/h1neolzr7f/veric-systems.git /tmp/veric-systems
-          git -C /tmp/veric-systems checkout 31ee96b936bf1d11139ad161b4e8431f268243d0
+          git -C /tmp/veric-systems checkout 8182504ecfaf262d7f71728442216745b7ddd3ec
           PYTHONDONTWRITEBYTECODE=1 python3 -O /tmp/veric-systems/python/veric_ann.py
           PYTHONDONTWRITEBYTECODE=1 python3 scripts/repro_sift1m_and_768d.py \
             --mode synth768d --n 512 --nq 32 --ef-list 32,64 --max-deg 16 \

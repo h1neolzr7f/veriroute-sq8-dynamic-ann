@@ -104,7 +104,7 @@ def audit_zenodo_readiness() -> dict:
                 junk.append(fp)
             if fn.endswith((".py", ".sh", ".tex", ".md", ".toml", ".yml", ".yaml", ".json")) and fn != "verification_report.json":
                 txt = open(fp, encoding="utf-8", errors="replace").read()
-                if ("/home/" + "ding/") in txt or ("/Users" + "/") in txt:
+                if re.search(r"/(?:home|Users)/[a-zA-Z0-9._-]+/", txt):
                     abs_paths.append(os.path.relpath(fp, REPO_ROOT))
                 if re.search(r"ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}", txt):
                     secrets_hits.append(os.path.relpath(fp, REPO_ROOT))

@@ -45,7 +45,7 @@
   \small Litang Academic Club ({\cjkfont 理塘学术俱乐部})
 }
 
-\date{December 9, 2026 (v1.0.2)}
+\date{December 9, 2026 (v1.0.3)}
 
 \begin{document}
 \maketitle
@@ -159,12 +159,12 @@ All $L_2^2$ isometry, cosine-pruning, and quantization error bounds (\code{sq8_c
 \end{table}
 
 \paragraph{Independent Dual Verification and Runtime Sanitizers.}
-Independently of Lean, \code{scripts/independent_verify.py} (pure Python stdlib \code{fractions.Fraction}) executes in $5.1\text{ s}$ and verifies MERIT/RP-Tuning/CRouting rational invariants, exact two-pass Block-128 FWHT rational isometry at $D = 768$ ($0\%$ padding, crest factor $10.771 \to 3.212$), and $32{,}768 \times 255^2 = 2{,}130{,}739{,}200 < 2^{31}$. At the C99/C++17/Python level, pinned \code{veric-systems}~v1.5.2 (commit \code{31ee96b9}) passes $421$ red-team audit checks (\code{tests/test_veriroute_audit.c}: NaN/Inf calibration resilience, distribution-shift saturation recovery, forced \code{max_version=3} wrap compaction \& error paths, \code{dim<=32768} boundary rejection, exact max $D{=}32{,}768$ SIMD output, and \code{VS_SQ8_NO_RERANK}) under Portable, AVX2, and ASan+UBSan, $0$ data races on quiescent read-only queries under 8-thread GCC ThreadSanitizer, clean \texttt{g++ -std=c++17 -Wall -Wextra -Werror}, and \code{python3 -O}-safe \code{ValueError} FFI validation.
+Independently of Lean, \code{scripts/independent_verify.py} (pure Python stdlib \code{fractions.Fraction}) executes in $5.1\text{ s}$ and verifies MERIT/RP-Tuning/CRouting rational invariants, exact two-pass Block-128 FWHT rational isometry at $D = 768$ ($0\%$ padding, crest factor $10.771 \to 3.212$), and $32{,}768 \times 255^2 = 2{,}130{,}739{,}200 < 2^{31}$. At the C99/C++17/Python level, pinned \code{veric-systems}~v1.5.3 (commit \code{8182504e}) passes $421$ red-team audit checks (\code{tests/test_veriroute_audit.c}: NaN/Inf calibration resilience, distribution-shift saturation recovery, forced \code{max_version=3} wrap compaction \& error paths, \code{dim<=32768} boundary rejection, exact max $D{=}32{,}768$ SIMD output, and \code{VS_SQ8_NO_RERANK}) under Portable, AVX2, and ASan+UBSan, $0$ data races on quiescent read-only queries under 8-thread GCC ThreadSanitizer, clean \texttt{g++ -std=c++17 -Wall -Wextra -Werror}, and \code{python3 -O}-safe \code{ValueError} FFI validation.
 
 \section{Million-Scale and 768D Real-Hardware Evaluation}
 \label{sec:eval}
 
-All benchmarks ran on an AMD EPYC~7B12 host (4 physical cores / 8 hardware threads, AVX2+FMA, $50\text{ GiB}$ RAM, GCC~13 \texttt{-O3 -march=native}) against production \code{FAISS}~1.10 (\code{IndexHNSWFlat}, \code{IndexHNSWSQ} with \code{QT_8bit})~\cite{douze2024faiss} and \code{USearch}~2.x (\code{f32}, \code{i8})~\cite{vardanian2023usearch}. Raw benchmark JSON archives are bundled in \code{data/} for exact reproducibility of every table and figure.
+The archived \code{SIFT-1M} ($1\text{M}\times 128\text{D}$) and $1\text{M}$ outlier benchmarks ran on an AMD EPYC~7B12 host (4 physical cores / 8 hardware threads, AVX2+FMA, GCC~13 \texttt{-O3 -march=native}), while the $768\text{D}$ equal-recall Pareto sweeps (\code{data/bench_*768d_pareto_v2.json}) ran on a $2$-vCPU \code{x86\_64} AVX2 host against production \code{FAISS}~1.16.1 (\code{IndexHNSWFlat}, \code{IndexHNSWSQ} with \code{QT_8bit})~\cite{douze2024faiss} and \code{USearch}~2.x (\code{f32}, \code{i8})~\cite{vardanian2023usearch}. Raw benchmark JSON archives are bundled in \code{data/} for exact reproducibility of every table and figure.
 
 \subsection{Official SIFT-1M (\texorpdfstring{$1{,}000{,}000 \times 128\text{D}$}{1M x 128D}) and 500k In-Place Deletion Churn}
 To ensure an equal layer-0 edge budget against HNSW $M = 16$ (which allocates $2M = 32$ edges on layer~0), we benchmark both MERIT $M = 16$ ($\mathrm{ef}_c = 40$) and equal-edge-budget MERIT $M = 32$ ($\mathrm{ef}_c = 64$) over all $1{,}000{,}000$ official \code{SIFT-1M} base vectors ($2{,}000$ official queries). Full 1M SQ8 quantization completes in $0.20$--$0.25\text{ s}$ (Raw) and $0.62$--$0.82\text{ s}$ (FWHT), compressing the vector table $4\times$ ($512\text{ MB} \to 128\text{ MB}$).
@@ -209,29 +209,30 @@ To separate real transformer embeddings from synthetic outlier stress tests and 
 
 \begin{table}[t]
 \centering
-\caption{Equal-Recall $768\text{D}$ Pareto Comparison ($N{=}20{,}000$, $1{,}000$ queries, $M{=}32$, identical 1-query API loops, exact \code{float64} GT; raw archives: \code{data/bench_real_bge768d_pareto_v2.json} \& \code{data/bench_synth768d_pareto_v2.json}).}
+\caption{Equal-Recall $768\text{D}$ Pareto Comparison ($N{=}20{,}000$, $1{,}000$ queries, $M{=}32$, $2$-vCPU AVX2 host, \code{FAISS 1.16.1}, identical 1-query API loops, exact \code{float64} GT; every cell generated verbatim from \code{data/bench_real_bge768d_pareto_v2.json} \& \code{data/bench_synth768d_pareto_v2.json}).}
 \label{tab:d768-p99}
 \scriptsize
-\setlength{\tabcolsep}{2.8pt}
-\begin{tabular}{@{}llrrrrl@{}}
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}llrrrrrl@{}}
 \toprule
-Workload & Engine (Operating Point) & 1T QPS & P50 & P99 & R@10 & Delete \\
+Workload & Engine (Operating Point) & Build & 1T QPS & P50 & P99 & R@10 & Delete \\
 \midrule
-\multirow{6}{*}{\shortstack[l]{\textbf{Real BGE}\\\code{ag_news}\\($1.23\times$)}}
- & VeriRoute FWHT 2-Stage ($\mathrm{ef}{=}128$) & $3{,}350$ & $245\,\mu$s & $440\,\mu$s & $0.9579$ & In-place \\
- & VeriRoute FWHT Pure SQ8 ($\mathrm{ef}{=}192$) & $3{,}869$ & $227\,\mu$s & $388\,\mu$s & $0.9551$ & In-place \\
- & VeriRoute FP32 MERIT ($\mathrm{ef}{=}128$, paired) & $1{,}841$ & $462\,\mu$s & $956\,\mu$s & $0.9580$ & In-place \\
- & \texttt{FAISS HNSWFlat} ($\mathrm{ef}{=}16$) & $\mathbf{6{,}926}$ & $\mathbf{121\,\mu\text{s}}$ & $\mathbf{231\,\mu\text{s}}$ & $\mathbf{0.9596}$ & Static \\
- & \texttt{FAISS HNSWSQ} ($\mathrm{ef}{=}16$) & $13{,}172$ & $70\,\mu$s & $133\,\mu$s & $0.9558$ & Static \\
- & \texttt{USearch I8} ($\mathrm{ef}{=}384$, cap) & $1{,}034$ & $832\,\mu$s & $1{,}497\,\mu$s & $0.9136$ & Tombst. \\
+\multirow{7}{*}{\shortstack[l]{\textbf{Real BGE}\\\code{ag_news}\\($1.23\times$)}}
+ & VeriRoute FWHT 2-Stage ($\mathrm{ef}{=}128$) & $42.1\,s$ & $3{,}350$ & $291\,\mu$s & $440\,\mu$s & $0.9579$ & In-place \\
+ & VeriRoute Raw SQ8 ($\mathrm{ef}{=}128$) & $41.9\,s$ & $4{,}146$ & $229\,\mu$s & $413\,\mu$s & $0.9581$ & In-place \\
+ & VeriRoute FWHT Pure SQ8 ($\mathrm{ef}{=}192$) & $41.8\,s$ & $3{,}869$ & $254\,\mu$s & $388\,\mu$s & $0.9551$ & In-place \\
+ & VeriRoute FP32 MERIT ($\mathrm{ef}{=}128$, paired) & $42.1\,s$ & $1{,}840$ & $527\,\mu$s & $956\,\mu$s & $0.9580$ & In-place \\
+ & \texttt{FAISS HNSWFlat} ($\mathrm{ef}{=}16$) & $5.8\,s$ & $\mathbf{6{,}926}$ & $\mathbf{126\,\mu\text{s}}$ & $\mathbf{231\,\mu\text{s}}$ & $\mathbf{0.9596}$ & Static \\
+ & \texttt{FAISS HNSWSQ} ($\mathrm{ef}{=}16$) & $3.8\,s$ & $13{,}172$ & $66\,\mu$s & $132\,\mu$s & $0.9558$ & Static \\
+ & \texttt{USearch I8} ($\mathrm{ef}{=}384$, cap) & $3.1\,s$ & $1{,}034$ & $948\,\mu$s & $1{,}497\,\mu$s & $0.9136$ & Tombst. \\
 \midrule
 \multirow{6}{*}{\shortstack[l]{\textbf{Synth.\ $12\times$}\\Outlier\\($12.08\times$)}}
- & \textbf{VeriRoute FWHT 2-Stage ($\mathrm{ef}{=}128$)} & $\mathbf{3{,}655}$ & $\mathbf{246\,\mu\text{s}}$ & $\mathbf{387\,\mu\text{s}}$ & $\mathbf{0.9925}$ & In-place \\
- & VeriRoute FWHT Pure SQ8 ($\mathrm{ef}{=}128$) & $4{,}512$ & $203\,\mu$s & $337\,\mu$s & $0.9217$ & In-place \\
- & VeriRoute FP32 MERIT ($\mathrm{ef}{=}192$, paired) & $1{,}053$ & $812\,\mu$s & $1{,}994\,\mu$s & $0.9960$ & In-place \\
- & \texttt{FAISS HNSWFlat} ($\mathrm{ef}{=}64$) & $2{,}050$ & $401\,\mu$s & $1{,}406\,\mu$s & $0.9912$ & Static \\
- & \texttt{FAISS HNSWSQ} ($\mathrm{ef}{=}128$, cap) & $2{,}699$ & $335\,\mu$s & $558\,\mu$s & $0.9709$ & Static \\
- & Raw SQ8 / \texttt{USearch I8} ($\mathrm{ef}{=}128$) & $3{,}086$/$2{,}746$ & $295$/$321$ & $458$/$568$ & $0.493$/$0.071$ & Collapse \\
+ & \textbf{VeriRoute FWHT 2-Stage ($\mathrm{ef}{=}128$)} & $43.7\,s$ & $\mathbf{3{,}655}$ & $\mathbf{268\,\mu\text{s}}$ & $\mathbf{387\,\mu\text{s}}$ & $\mathbf{0.9925}$ & In-place \\
+ & VeriRoute FWHT Pure SQ8 ($\mathrm{ef}{=}128$) & $43.1\,s$ & $4{,}512$ & $216\,\mu$s & $337\,\mu$s & $0.9217$ & In-place \\
+ & VeriRoute FP32 MERIT ($\mathrm{ef}{=}192$, paired) & $43.7\,s$ & $1{,}053$ & $931\,\mu$s & $1{,}994\,\mu$s & $0.9960$ & In-place \\
+ & \texttt{FAISS HNSWFlat} ($\mathrm{ef}{=}64$) & $6.0\,s$ & $2{,}050$ & $456\,\mu$s & $1{,}406\,\mu$s & $0.9912$ & Static \\
+ & \texttt{FAISS HNSWSQ} ($\mathrm{ef}{=}128$, cap) & $4.3\,s$ & $2{,}699$ & $357\,\mu$s & $558\,\mu$s & $0.9709$ & Static \\
+ & Raw SQ8 / \texttt{USearch I8} ($\mathrm{ef}{=}128$) & $44$/$3\,$s & $3{,}086$/$2{,}746$ & $317$/$346$ & $458$/$568$ & $0.493$/$0.071$ & Collapse \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -252,7 +253,7 @@ Workload & Engine (Operating Point) & 1T QPS & P50 & P99 & R@10 & Delete \\
 
 Table~\ref{tab:d768-p99}, Figure~\ref{fig:d768}, and Figure~\ref{fig:outliers} clarify the exact operating regimes:
 \begin{enumerate}
-  \item \textbf{Real low-outlier transformer embeddings (\code{BAAI/bge-base-en-v1.5}):} VeriRoute FWHT-SQ8 runs $1.82\times$ faster than paired FP32 MERIT at identical $R@10=0.958$ ($3{,}350$ vs.\ $1{,}841\text{ QPS}$), pure SQ8-only reaches $3{,}869\text{ QPS}$ at $R@10=0.955$ ($18{,}011\text{ QPS}$ at $0.903$), and both exceed \texttt{USearch~I8}'s $0.9136$ recall cap. Under $50\%$ in-place deletion ($10{,}000$ deletes, $0$ rebuilds) + $2{,}000$ slot-reuse re-inserts, surviving \code{float64}-GT recall holds at $R@10=0.9642$ (matching paired FP32 $0.9642$) with $0$ stale IDs, $0$ slot growth, and $\text{saturation}=0.00057$. However, on well-behaved low-outlier static corpora ($1.23\times$ ratio) with zero deletions, multi-layer \texttt{FAISS~HNSWFlat}/\texttt{HNSWSQ} remains faster at equal recall.
+  \item \textbf{Real low-outlier transformer embeddings (\code{BAAI/bge-base-en-v1.5}):} VeriRoute FWHT-SQ8 runs $1.82\times$ faster than paired FP32 MERIT at identical $R@10=0.958$ ($3{,}350$ vs.\ $1{,}841\text{ QPS}$), pure SQ8-only reaches $3{,}869\text{ QPS}$ at $R@10=0.955$ ($18{,}011\text{ QPS}$ at $0.903$), and both exceed \texttt{USearch~I8}'s $0.9136$ recall cap. Under $50\%$ in-place deletion ($10{,}000$ deletes, $0$ rebuilds) + $2{,}000$ slot-reuse re-inserts, surviving \code{float64}-GT recall holds at $R@10=0.9642$ (matching paired FP32 $0.9642$) with $0$ stale IDs, $0$ slot growth, and $\text{saturation}=0.00057$. However, on well-behaved low-outlier static corpora ($1.23\times$ ratio) with zero deletions, unrotated Raw SQ8 ($4{,}146\text{ QPS}$, $R@10=0.9581$) outperforms rotated FWHT by $+24\%$ (avoiding rotation overhead when outliers are absent), and static multi-layer \texttt{FAISS~HNSWFlat}/\texttt{HNSWSQ} remains faster both to build ($3.8$--$6.0\text{ s}$ vs.\ $41.8$--$43.7\text{ s}$, a $7\times$--$14\times$ index-construction cost for single-layer MERIT) and to query.
   \item \textbf{Heavy-tailed $12\times$--$15\times$ synthetic outlier stress tests:} Under strong outlier skew, VeriRoute FWHT-SQ8 ($M{=}32$) achieves genuine \emph{equal-recall Pareto dominance} over \texttt{FAISS~HNSWFlat} ($R@10=0.9925$ at $3{,}655\text{ QPS}$, $P99=387\,\mu\text{s}$ vs.\ $R@10=0.9912$ at $2{,}050\text{ QPS}$, $P99=1{,}406\,\mu\text{s}$: $1.78\times$ QPS and $3.64\times$ lower P99), surpasses \texttt{FAISS~HNSWSQ}'s $0.9712$ cap, accelerates paired FP32 MERIT by $2.79\times$ at $R@10=0.9960$, survives $50\%$ deletion at $R@10=0.9953$ ($0$ stale IDs, $0$ slot growth), and avoids the catastrophic collapse of Raw SQ8 ($0.493$) and \texttt{USearch~I8} ($0.071$). On the archived $1\text{M}\times 128\text{D}$ ($15\times$ synthetic outlier) stress test, VeriRoute beats \texttt{USearch~I8} by $+10.0\text{ pp}$ Recall@10 and $2.03\times$ 1T QPS.
 \end{enumerate}
 
@@ -260,7 +261,7 @@ Table~\ref{tab:d768-p99}, Figure~\ref{fig:d768}, and Figure~\ref{fig:outliers} c
 \label{sec:limits}
 
 \begin{itemize}
-  \item \textbf{Traversal code compression vs.\ total resident index RAM:} In default 2-stage mode, $4\times$ refers strictly to the quantized traversal working set ($768\text{ B/vec}$ SQ8 codes vs.\ $3{,}072\text{ B/vec}$ FP32 on $768\text{D}$), while FP32 vectors remain resident for exact reranking ($4{,}117\text{ B/vec}$ total resident RAM including graph metadata; $\sim 640\text{ MB}$+ on \code{SIFT-1M}). True $4\times$ vector RAM savings require either pure SQ8-only mode (\code{VS_SQ8_NO_RERANK}, $R@10 = 0.955$ on real BGE-768D) or disk/mmap-backed FP32 reranking.
+  \item \textbf{Traversal code compression vs.\ total resident index RAM:} In default 2-stage mode, $4\times$ refers strictly to the quantized traversal working set ($768\text{ B/vec}$ SQ8 codes vs.\ $3{,}072\text{ B/vec}$ FP32 on $768\text{D}$), while FP32 vectors remain resident for exact reranking ($4{,}117\text{ B/vec}$ total resident RAM including graph metadata; $\sim 640\text{ MB}$+ on \code{SIFT-1M}). In the current \code{veric-systems}~v1.5.3 implementation, pure SQ8-only mode (\code{VS_SQ8_NO_RERANK}, $R@10 = 0.955$ on real BGE-768D) skips FP32 \emph{reads} during search but \code{vs_merit_graph_t} still allocates the FP32 vectors in RAM ($4{,}117\text{ B/vec}$); realizing true $4\times$ total vector RAM savings requires omitting FP32 allocation or using disk/mmap-backed FP32 storage in a future build.
   \item \textbf{Static low-outlier recall vs.\ dynamic high-outlier dominance:} On static low-outlier corpora (\code{BAAI/bge-base-en-v1.5} $1.23\times$ ratio and \code{SIFT-1M}) with zero deletions, multi-layer \texttt{FAISS~HNSW} remains faster at equal recall than single-layer MERIT. Conversely, under heavy-tailed $12\times$ outliers or sustained $50\%$ deletion churn, VeriRoute-SQ8 delivers equal-recall dominance ($R@10 = 0.9925$) and zero-rebuild in-place deletions (note: explicit 32-bit version wrap still invokes an occasional global \code{vs_merit_compact_all} scan).
   \item \textbf{Quiescent read-only concurrency scope:} \code{vs_sq8_router_search_ctx} is lock-free and TSan-verified strictly for concurrent \emph{readers} against an immutable quiescent index; mutating writes (\code{insert}/\code{delete}/\code{sync}/\code{update_slot}) must be externally serialized from reads.
   \item \textbf{Calibration drift on dynamic inserts:} Incremental \code{vs_sq8_router_update_slot} reuses the calibrated global range; under strong distribution shift, callers should monitor \code{saturation_ratio} and call \code{vs_sq8_router_sync} to recalibrate.

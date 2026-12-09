@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-09",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "creators": [
     {
       "name": "litangking",
@@ -51,7 +51,7 @@
       "orcid": "0009-0002-4589-3749"
     }
   ],
-  "description": "<p>We present VeriRoute-SQ8, a zero-dependency C99+AVX2 dynamic graph vector routing architecture (veric-systems v1.5.2, pinned commit 31ee96b936bf1d11139ad161b4e8431f268243d0) backed by 28 machine-checked theorems in pure Lean 4.36.0 core (817 lines, 38,987 bytes, zero Mathlib, zero sorry, standard axioms only).</p><p>Version 1.0.2 upgrades Lean proofs to 28 theorems (adding all-stage AVX2 int32 overflow freedom up to D=32,768 enforced in C via VS_SQ8_MAX_DIM_PAD and per-coordinate unclipped rational quantization L2^2 error bounds), distinguishes 4x traversal working-set SQ8 code compression from total resident RAM (exact 4,117 B/vec on 768D; pure SQ8-only mode via VS_SQ8_NO_RERANK), explicitly scopes lock-free concurrency to quiescent read-only queries (8-thread GCC TSan 0 data races), and adds NaN/Inf calibration guards, saturation drift telemetry, forced max_version=3 wrap tests, and python3 -O-safe ValueError FFI checks.</p><p>Across equal-API, equal-recall M=32 Pareto sweeps (20,000 x 768D, exact float64 GT): on real BAAI/bge-base-en-v1.5 embeddings (fancyzhx/ag_news, natural 1.23x ratio), VeriRoute-SQ8 beats paired FP32 by 1.82x at equal R@10=0.958, surpasses USearch I8's 0.914 ceiling (0.968), and survives 50% deletion at R@10=0.9642 (0 rebuilds, 0 stale IDs, 0 slot growth), while static read-only FAISS HNSW remains faster when zero deletions are needed; on a synthetic 12x-outlier 768D stress test, VeriRoute-SQ8 achieves genuine equal-recall Pareto dominance at R@10=0.9925 (3,655 QPS, P99=387 us) over FAISS HNSWFlat (R@10=0.9912, 2,050 QPS, P99=1,406 us; 1.78x QPS & 3.64x lower P99) and FAISS HNSWSQ (0.9712 cap), while Raw SQ8 (0.493) and USearch I8 (0.071) collapse. Neither a Zenodo DOI, green CI, nor formal lemmas constitute peer review.</p>",
+  "description": "<p>We present VeriRoute-SQ8, a zero-dependency C99+AVX2 dynamic graph vector routing architecture (veric-systems v1.5.3, pinned commit 8182504ecfaf262d7f71728442216745b7ddd3ec) backed by 28 machine-checked theorems in pure Lean 4.36.0 core (817 lines, 38,987 bytes, zero Mathlib, zero sorry, standard axioms only).</p><p>Version 1.0.3 upgrades Lean proofs to 28 theorems (adding all-stage AVX2 int32 overflow freedom up to D=32,768 enforced in C via VS_SQ8_MAX_DIM_PAD and per-coordinate unclipped rational quantization L2^2 error bounds), distinguishes 4x traversal working-set SQ8 code compression from total resident RAM (exact 4,117 B/vec on 768D; pure SQ8-only mode via VS_SQ8_NO_RERANK), explicitly scopes lock-free concurrency to quiescent read-only queries (8-thread GCC TSan 0 data races), and adds NaN/Inf calibration guards, saturation drift telemetry, forced max_version=3 wrap tests, and python3 -O-safe ValueError FFI checks.</p><p>Across equal-API, equal-recall M=32 Pareto sweeps (20,000 x 768D, exact float64 GT): on real BAAI/bge-base-en-v1.5 embeddings (fancyzhx/ag_news, natural 1.23x ratio), VeriRoute-SQ8 beats paired FP32 by 1.82x at equal R@10=0.958, surpasses USearch I8's 0.914 ceiling (0.968), and survives 50% deletion at R@10=0.9642 (0 rebuilds, 0 stale IDs, 0 slot growth), while static read-only FAISS HNSW remains faster when zero deletions are needed; on a synthetic 12x-outlier 768D stress test, VeriRoute-SQ8 achieves genuine equal-recall Pareto dominance at R@10=0.9925 (3,655 QPS, P99=387 us) over FAISS HNSWFlat (R@10=0.9912, 2,050 QPS, P99=1,406 us; 1.78x QPS & 3.64x lower P99) and FAISS HNSWSQ (0.9712 cap), while Raw SQ8 (0.493) and USearch I8 (0.071) collapse. Neither a Zenodo DOI, green CI, nor formal lemmas constitute peer review.</p>",
   "access_right": "open",
   "license": "cc-by-4.0",
   "keywords": [
@@ -86,10 +86,10 @@
       "scheme": "url"
     },
     {
-      "identifier": "https://github.com/h1neolzr7f/veriroute-sq8-dynamic-ann/tree/v1.0.2",
+      "identifier": "https://github.com/h1neolzr7f/veriroute-sq8-dynamic-ann/tree/v1.0.3",
       "relation": "isSupplementTo",
       "scheme": "url"
     }
   ],
-  "notes": "v1.0.2: Lean 4.36.0 pure-core proof (28 theorems, 817 lines, zero Mathlib, zero sorry, pinned veric-systems 31ee96b936bf1d11139ad161b4e8431f268243d0). Proof SHA-256: dfcadc38aeeb47ece54a23775c867062e7c6c4bd1e0112c3b06097b625a49365."
+  "notes": "v1.0.3: Lean 4.36.0 pure-core proof (28 theorems, 817 lines, zero Mathlib, zero sorry, pinned veric-systems 8182504ecfaf262d7f71728442216745b7ddd3ec). Proof SHA-256: dfcadc38aeeb47ece54a23775c867062e7c6c4bd1e0112c3b06097b625a49365."
 }

@@ -1,8 +1,8 @@
 {
   "schema": "typed_claims_manifest_v1",
   "repo": "veriroute-sq8-dynamic-ann",
-  "version": "1.0.2",
-  "pinned_veric_systems_commit": "31ee96b936bf1d11139ad161b4e8431f268243d0",
+  "version": "1.0.3",
+  "pinned_veric_systems_commit": "8182504ecfaf262d7f71728442216745b7ddd3ec",
   "note": "Every claim is explicitly typed; Zenodo DOI, green CI, and formal rational lemmas are NOT peer review.",
   "claims": [
     {
@@ -20,8 +20,8 @@
       "statement": "On 20,000 real BAAI/bge-base-en-v1.5 768D embeddings (fancyzhx/ag_news, natural 1.23x channel ratio, M=32), VeriRoute FWHT-SQ8 achieves 1.82x 1T speedup over paired FP32 MERIT at equal R@10=0.958, surpasses USearch I8 ceiling (0.968 vs 0.914), survives 50% in-place deletion at surviving R@10=0.9642 (0 rebuilds, 0 stale IDs, 0 slot growth), and reports exact 4,117 B/vec total RAM (768 B SQ8 codes + 3,072 B FP32 rerank vectors + 277 B graph).",
       "evidence_path": "data/bench_real_bge768d_pareto_v2.json",
       "raw_output_sha256": "3618edabbdba82fa7242d21a1965f38a52acea2650c59128980777e1a3b3c6a3",
-      "command": "python3 scripts/repro_sift1m_and_768d.py --mode real768d --veric-dir /path/to/veric-systems --require-baselines",
-      "scope_limit": "On low-outlier (1.23x) static read-only workloads with zero deletions, multi-layer FAISS HNSWFlat/HNSWSQ remains faster at equal recall than single-layer MERIT."
+      "command": "python3 scripts/repro_sift1m_and_768d.py --mode real768d --embeddings-npz /path/to/bge_agnews_20k.npz --veric-dir /path/to/veric-systems --require-baselines",
+      "scope_limit": "On low-outlier (1.23x) static workloads with zero deletions, unrotated Raw SQ8 beats rotated FWHT (+24%) and static multi-layer FAISS HNSWFlat/HNSWSQ builds 7x-14x faster and queries faster at equal recall; VS_SQ8_NO_RERANK skips FP32 reads but vs_merit_graph_t still retains FP32 vectors in RAM."
     },
     {
       "id": "V3_synth_12x_outlier_equal_recall_pareto",
@@ -35,11 +35,12 @@
     {
       "id": "V4_quiescent_concurrency_and_c_safety",
       "type": "code_test",
-      "statement": "veric-systems commit 31ee96b936bf1d11139ad161b4e8431f268243d0 passes 421 audit checks (NaN/Inf calibration guard, dim<=32768 enforcement, forced max_version=3 wrap compaction/error paths, memory_bytes & pure-SQ8 mode) under Portable/AVX2/ASan+UBSan, 8-thread TSan quiescent read-only test (0 races), and python3 -O FFI negative validation.",
+      "statement": "veric-systems commit 8182504ecfaf262d7f71728442216745b7ddd3ec passes 421 audit checks (NaN/Inf calibration guard, dim<=32768 enforcement, forced max_version=3 wrap compaction/error paths, memory_bytes & pure-SQ8 mode) under Portable/AVX2/ASan+UBSan, 8-thread TSan quiescent read-only test (0 races), and python3 -O FFI negative validation.",
       "evidence_path": "scripts/repro_sift1m_and_768d.py",
-      "raw_output_sha256": "3618edabbdba82fa7242d21a1965f38a52acea2650c59128980777e1a3b3c6a3",
+      "raw_output_sha256": "e922f94679019293127cd3ad19c04268c9b094f82a12669f6fc516df1afa2d5d",
       "command": "python3 -O /tmp/veric-systems/python/veric_ann.py && python3 scripts/repro_sift1m_and_768d.py --mode synth768d --n 512 --nq 32 --assert-thresholds",
       "scope_limit": "Lock-free concurrency holds strictly for concurrent readers on a quiescent index; mutations must be externally serialized from reads."
     }
-  ]
+  ],
+  "zenodo_doi": "10.5281/zenodo.24999009"
 }
