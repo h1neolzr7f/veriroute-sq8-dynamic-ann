@@ -1,0 +1,5 @@
+name = "VeriRouteSQ8Invariant"
+version = "1.0.0"
+
+[[lean_lib]]
+name = "VeriRouteSQ8Invariant"

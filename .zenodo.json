@@ -1,0 +1,90 @@
+{
+  "title": "VeriRoute-SQ8: Machine-Checked Lock-Free 4x-Compressed Outlier-Resistant Dynamic Graph Vector Search",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-09",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "litangking",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-8721-354X"
+    },
+    {
+      "name": "bian, yv",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-6149-1264"
+    },
+    {
+      "name": "bei, hanhai",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-3372-995X"
+    },
+    {
+      "name": "freeman",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-0913-7297"
+    },
+    {
+      "name": "12gg",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-2046-7703"
+    },
+    {
+      "name": "SANG, YAN",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-8935-8572"
+    },
+    {
+      "name": "JKLORI",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-8860-3972"
+    },
+    {
+      "name": "zorda",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-7762-847X"
+    },
+    {
+      "name": "Jasm1ne",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-4589-3749"
+    }
+  ],
+  "description": "<p>We present VeriRoute-SQ8, a zero-dependency C99+AVX2 dynamic graph vector routing architecture backed by 25 machine-checked theorems in pure Lean 4.36.0 core (684 lines, 32,506 bytes, zero Mathlib, zero sorry, standard axioms only).</p><p>VeriRoute-SQ8 unifies MERIT 64-bit versioned-edge ABA-safe in-place deletion, sorted alpha-RNG pruning with repaired RP-Tuning reachability (including a formal witness of a reciprocal typo in Theorem 3.1 of arXiv:2602.08097v1), zero-padding two-pass overlapping Block-128 FWHT rotation (exact L2 isometry at D=768 with 0% padding waste and 3.35x outlier crest-factor suppression), and 4-way batched zero-cancellation full-8-bit AVX2 SQ8 distance evaluation proven int32 overflow-free up to D=32,768 inside a lock-free query context verified race-free under 8-thread GCC ThreadSanitizer.</p><p>Across official SIFT-1M (1,000,000 x 128D), VeriRoute-SQ8 achieves 1.70x-1.96x 1T speedups over FP32 at equal M=32 edge budget with zero Recall@10 loss, deletes 500,000 vectors in place with 0 stale IDs and 0 rebuilds, and beats USearch I8 by +10.0 pp Recall@10 and 2.03x 1T QPS under 15x million-scale outliers. On 100,000 x 768D non-power-of-two embeddings (12x outliers), it delivers 8,818 QPS 1T and P50/P99/P99.9 = 106/202/256 us, outperforming FAISS HNSWFlat and USearch F32/I8 on both 1T throughput and tail latency.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "approximate nearest neighbor search",
+    "dynamic graph deletion",
+    "scalar quantization",
+    "Walsh-Hadamard transform",
+    "formal verification",
+    "Lean 4",
+    "AVX2 SIMD",
+    "SIFT-1M"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://arxiv.org/abs/2607.29173",
+      "relation": "references",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://arxiv.org/abs/2602.08097",
+      "relation": "references",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://arxiv.org/abs/2509.00365",
+      "relation": "references",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://arxiv.org/abs/2605.06014",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Lean 4.36.0 pure-core proof (zero Mathlib, zero sorry, zero native_decide). Proof SHA-256: e14e819d2259ba3b2af1e9d74fea6f896d1ff4d1edc29b734bd57921175be303."
+}

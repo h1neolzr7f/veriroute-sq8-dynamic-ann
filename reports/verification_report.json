@@ -1,0 +1,159 @@
+{
+  "timestamp_utc": "2026-12-09T03:52:45.906120+00:00",
+  "all_checks_passed": true,
+  "elapsed_total_sec": 5.721,
+  "merit_and_prune_rational_verify": {
+    "merit_codec_and_lifecycle_trials": 500,
+    "aba_16bit_wrap_counterexample_verified": true,
+    "rp_tuning_trials": 200
+  },
+  "crouting_and_block_fwht_verify": {
+    "crouting_and_norm_dot_trials": 500,
+    "prefix_early_exit_trials": 500,
+    "block128_fwht_d768_exact_rational_l2_error": "0",
+    "block128_fwht_d768_dim_rot": 768,
+    "block128_fwht_d768_padding_waste_pct": 0.0,
+    "outlier_crest_factor_before": 10.771,
+    "outlier_crest_factor_after": 3.212,
+    "sq8_u8_d32768_max_sum": 2130739200,
+    "sq8_u8_int32_overflow_free": true
+  },
+  "benchmark_archive_summary": {
+    "sift1m_m16_ef64_fwht_1t_qps": 8752.0,
+    "sift1m_m16_ef64_fwht_8t_qps": 28881.8,
+    "sift1m_m32_ef48_fwht_1t_qps": 9616.2,
+    "sift1m_m32_ef192_fwht_r10": 0.8625,
+    "sift1m_500k_del_m16_rate": 15264.4,
+    "sift1m_500k_del_m32_rate": 4500.8,
+    "sift1m_15x_outlier_fwht_r10": 0.6311,
+    "sift1m_15x_outlier_usearch_i8_r10": 0.5309,
+    "d768_fwht_1t_qps": 8818.0,
+    "d768_fwht_p99_us": 201.6,
+    "d768_fwht_p999_us": 256.2,
+    "d768_fwht_r10": 0.6712,
+    "d768_raw_r10": 0.2504,
+    "d768_usearch_i8_r10": 0.5915
+  },
+  "lean_kernel_audit": {
+    "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "lean_exit_code": 0,
+    "lean_stderr": "",
+    "lean_elapsed_sec": 4.281,
+    "proof_sha256": "e14e819d2259ba3b2af1e9d74fea6f896d1ff4d1edc29b734bd57921175be303",
+    "axioms_used": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "standard_axioms_only": true,
+    "static_hygiene": {
+      "lines": 684,
+      "bytes": 32506,
+      "public_theorem_count": 25,
+      "definition_count": 13,
+      "forbidden_tokens": []
+    },
+    "public_theorems": [
+      {
+        "name": "merit_decode_ver_encode",
+        "line": 30
+      },
+      {
+        "name": "merit_decode_slot_encode",
+        "line": 36
+      },
+      {
+        "name": "merit_delete_strictly_monotone",
+        "line": 66
+      },
+      {
+        "name": "merit_stale_edge_rejected_after_delete",
+        "line": 72
+      },
+      {
+        "name": "merit_stale_edge_rejected_after_reuse",
+        "line": 81
+      },
+      {
+        "name": "merit_delete_then_reuse_rejects_stale",
+        "line": 90
+      },
+      {
+        "name": "merit_aba_safe_before_wrap",
+        "line": 101
+      },
+      {
+        "name": "merit_aba_wrap_counterexample",
+        "line": 120
+      },
+      {
+        "name": "merit_filtered_adj_all_valid",
+        "line": 125
+      },
+      {
+        "name": "alpha_prune_occlusion_monotone",
+        "line": 146
+      },
+      {
+        "name": "alpha_prune_nearest_never_pruned",
+        "line": 197
+      },
+      {
+        "name": "alpha_prune_degree_and_subset",
+        "line": 245
+      },
+      {
+        "name": "rp_tuning_sorted_general_reachability_bound",
+        "line": 256
+      },
+      {
+        "name": "rp_tuning_unsorted_paper_typo_witness",
+        "line": 280
+      },
+      {
+        "name": "law_of_cosines_l2_sq",
+        "line": 411
+      },
+      {
+        "name": "zero_sqrt_cosine_prune_sound",
+        "line": 443
+      },
+      {
+        "name": "crouting_angle_filter_exact_soundness",
+        "line": 492
+      },
+      {
+        "name": "partial_l2_le_full",
+        "line": 550
+      },
+      {
+        "name": "partial_l2_prefix_early_exit_sound",
+        "line": 571
+      },
+      {
+        "name": "norm_dot_l2_sq_exact",
+        "line": 577
+      },
+      {
+        "name": "sq8_filter_exact_soundness",
+        "line": 594
+      },
+      {
+        "name": "hadamard2_l2_isometry",
+        "line": 612
+      },
+      {
+        "name": "sign_flip_l2_isometry",
+        "line": 654
+      },
+      {
+        "name": "block_concat_l2_isometry",
+        "line": 671
+      },
+      {
+        "name": "sq8_u8_madd_no_overflow",
+        "line": 680
+      }
+    ]
+  }
+}

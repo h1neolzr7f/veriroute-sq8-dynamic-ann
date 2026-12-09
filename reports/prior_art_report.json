@@ -1,0 +1,61 @@
+{
+  "timestamp_utc": "2026-12-09T03:52:02.597339+00:00",
+  "arxiv_queries": {
+    "lean4_dynamic_ann_graph": [
+      {
+        "id": "http://arxiv.org/abs/2410.01025v3",
+        "title": "Dipole Formation in the Two-Component Plasma",
+        "published": "2024-10-01T19:33:50Z"
+      }
+    ],
+    "block_fwht_sq8_hnsw": [
+      {
+        "id": "http://arxiv.org/abs/2605.06014v2",
+        "title": "Quantizing With Randomized Hadamard Transforms: Efficient Heuristic Now Proven",
+        "published": "2026-05-07T11:11:54Z"
+      }
+    ],
+    "crouting_2509_00365": [
+      {
+        "id": "http://arxiv.org/abs/2509.00365v1",
+        "title": "CRouting: Reducing Expensive Distance Calls in Graph-Based Approximate Nearest Neighbor Search",
+        "published": "2025-08-30T05:27:09Z"
+      }
+    ],
+    "rp_tuning_2602_08097": [
+      {
+        "id": "http://arxiv.org/abs/2602.08097v1",
+        "title": "Prune, Don't Rebuild: Efficiently Tuning $\u03b1$-Reachable Graphs for Nearest Neighbor Search",
+        "published": "2026-02-08T19:34:38Z"
+      }
+    ]
+  },
+  "zenodo_queries": {
+    "lean4_dynamic_graph_ann": {
+      "total": 11428,
+      "top_titles": [
+        "iQAN: Fast and Accurate Vector Search with Efficient Intra-Query Parallelism on Multi-Core Architectures",
+        "Song Intersection by Approximate Nearest Neighbor Search.",
+        "Reproducibility dataset for the paper \"ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor search\"",
+        "Approximate Nearest Neighbor Search on Standard Search Engines",
+        "PIGR: Post-hoc Iterative Graph Refinement"
+      ]
+    },
+    "veriroute_sq8": {
+      "total": 0,
+      "top_titles": []
+    }
+  },
+  "openalex_queries": {
+    "lean4_vector_search_formal_verification": {
+      "count": 1643,
+      "top_titles": [
+        "Automated Conjecture Resolution with Formal Verification",
+        "MCI: A Maximal Clique Index for Efficient Arbitrary-Filtered Approximate Nearest Neighbor Search",
+        "Lean 4 Formal Verification of 8/10 #1stProof Problems: Complete Proofs with AI--Human Pipeline, Partial QED for Q4 & Q6",
+        "Lean 4 formalization of \"MERIT: Efficient In-Place Deletion for Dynamic Graph-Based Approximate Nearest Neighbor Indexes\" (arxiv:2607.29173)",
+        "Lean 4 formalization of \"CRouting: Reducing Expensive Distance Calls in Graph-Based Approximate Nearest Neighbor Search\" (arxiv:2509.00365)"
+      ]
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "all_passed": true,
+  "claim_evidence": [
+    {
+      "check": "Claim-Evidence: Proof SHA-256 (e14e819d2259ba3b2af1e9d74fea6f896d1ff4d1edc29b734bd57921175be303)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean lines (684)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean bytes (32{,}506)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Public theorem count (25)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Definition count (13)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Outlier crest before (10.771)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Outlier crest after (3.212)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: SQ8 int32 max bound (2{,}130{,}739{,}200)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: SIFT-1M M32 ef48 1T QPS (9{,}616)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: SIFT-1M M32 ef192 R@10 (0.8625)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: SIFT-1M 15x outlier FWHT R@10 (0.6311)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: 768D FWHT 1T QPS (8{,}818)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: 768D FWHT P99 us (201.6)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: 768D FWHT P99.9 us (256.2)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: 768D FWHT R@10 (0.6712)",
+      "pass": true
+    },
+    {
+      "check": "Lean declaration & line traceability (25 theorems)",
+      "pass": true,
+      "missing": [],
+      "wrong_lines": []
+    },
+    {
+      "check": "Compiled PDF exists",
+      "pass": true
+    },
+    {
+      "check": "LaTeX zero severe Overfull hbox (>10pt)",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "LaTeX zero Undefined refs/citations",
+      "pass": true,
+      "hits": []
+    }
+  ],
+  "zenodo_readiness": {
+    "score": 100.0,
+    "badge": "READY",
+    "dimensions": {
+      "metadata_40pct": {
+        "score": 100.0,
+        "checks": {
+          ".zenodo.json exists": true,
+          ".zenodo.json valid schema": true,
+          "CITATION.cff exists": true,
+          "LICENSE exists": true,
+          "README.md exists": true
+        }
+      },
+      "structure_25pct": {
+        "score": 100.0,
+        "checks": {
+          "README entry point clear": true,
+          "Ordered scripts/ present": true,
+          "Separated lean/ & paper/ & data/ & reports/": true,
+          "No junk files": true,
+          ".gitignore present": true
+        }
+      },
+      "reproducibility_20pct": {
+        "score": 100.0,
+        "checks": {
+          "lean-toolchain pinned": true,
+          "lakefile.toml present": true,
+          "No hardcoded absolute paths": true,
+          "Makefile present": true
+        },
+        "abs_path_files": []
+      },
+      "content_15pct": {
+        "score": 100.0,
+        "checks": {
+          "Repo size < 100MB": true,
+          "Zero secrets/tokens detected": true
+        },
+        "secret_hits": [],
+        "total_bytes": 472460
+      }
+    }
+  }
+}
